@@ -1,4 +1,5 @@
-/* The Ghost Gallery (walk-in): a curved navy hall where the clothes hang with no one in them.
+/* The Ghost Gallery (walk-in): a curved blue tunnel where the clothes hang in lit arches with no one in them.
+   Archive pictures line the walls and one-of-one pieces stand along the inside; tapping one calls onThing(code).
    Scroll or drag walks the ring, tapping a piece glides in close, tapping again opens it.
    ValorGallery.mount(root, { pieces, onProgress(f), onState(mode, i), onOpen(piece) })
      pieces: [{ p, c, name, sub, wall: 'out'|'in', a: angle, look: { model, garment, hex, beanie } }] in walk order
@@ -22,7 +23,7 @@ window.ValorGallery = (() => {
     await document.fonts.load('italic 800 90px "Barlow Condensed"').catch(() => {});
     await document.fonts.load('500 34px "Barlow"').catch(() => {});
 
-    const sc = new T.Scene(); sc.background = new T.Color(0x0a1122); sc.fog = new T.Fog(0x0a1122, 12, 42);
+    const sc = new T.Scene(); sc.background = new T.Color(0x04142b); sc.fog = new T.Fog(0x04142b, 13, 40);
     { const pm = new T.PMREMGenerator(r); sc.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; sc.environmentIntensity = .55 }
     sc.add(new T.HemisphereLight(0xbfd0ee, 0x141a2a, 1.35));
     const key = new T.DirectionalLight(0xffe9c4, 2.6); key.position.set(10, 14, 6); sc.add(key);
@@ -31,40 +32,41 @@ window.ValorGallery = (() => {
     /* ---------- the hall: ring corridor, navy walls, sand light from above each piece ---------- */
     const R = 18, RIN = 12.2, H = 6.2;
     const mkCanvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t };
-    const wallTex = top => mkCanvas(512, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#0a1122'); g.addColorStop(.38, top); g.addColorStop(.62, top); g.addColorStop(.82, '#14263f'); g.addColorStop(1, '#0d1730'); x.fillStyle = g; x.fillRect(0, 0, 512, 256) });
-    const outer = new T.Mesh(new T.CylinderGeometry(R, R, H, 160, 1, true), new T.MeshBasicMaterial({ map: wallTex('#1b2d4f'), side: T.BackSide })); outer.position.y = H / 2; sc.add(outer);
-    const inner = new T.Mesh(new T.CylinderGeometry(RIN, RIN, H, 120, 1, true), new T.MeshBasicMaterial({ map: wallTex('#22355c'), side: T.FrontSide })); inner.position.y = H / 2; sc.add(inner);
+    const wallTex = top => mkCanvas(512, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#2c6fbe'); g.addColorStop(.1, '#0f4585'); g.addColorStop(.45, top); g.addColorStop(.85, '#04214a'); g.addColorStop(1, '#0b3a70'); x.fillStyle = g; x.fillRect(0, 0, 512, 256) });
+    const outer = new T.Mesh(new T.CylinderGeometry(R, R, H, 160, 1, true), new T.MeshBasicMaterial({ map: wallTex('#073163'), side: T.BackSide })); outer.position.y = H / 2; sc.add(outer);
+    const inner = new T.Mesh(new T.CylinderGeometry(RIN, RIN, H, 120, 1, true), new T.MeshBasicMaterial({ map: wallTex('#0a3a72'), side: T.FrontSide })); inner.position.y = H / 2; sc.add(inner);
     const floorTex = mkCanvas(1024, 1024, x => {
-      x.fillStyle = '#0b1322'; x.fillRect(0, 0, 1024, 1024);
+      x.fillStyle = '#04142b'; x.fillRect(0, 0, 1024, 1024);
       const g = x.createRadialGradient(512, 512, 0, 512, 512, 512);
-      g.addColorStop(0, '#0b1322'); g.addColorStop(.66, '#0e1a30'); g.addColorStop(.7, '#16263f'); g.addColorStop(.88, '#1a2b4e'); g.addColorStop(1, '#0d1730');
+      g.addColorStop(0, '#04142b'); g.addColorStop(.66, '#04142b'); g.addColorStop(.69, '#0a3468'); g.addColorStop(.84, '#0b2c58'); g.addColorStop(1, '#0d4078');
       x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-      x.strokeStyle = 'rgba(236,211,180,.12)'; x.lineWidth = 2;
-      for (const rr of [12.35, 17.85]) { x.beginPath(); x.arc(512, 512, rr / R * 512, 0, 6.29); x.stroke() }
     });
     const floor = new T.Mesh(new T.CircleGeometry(R, 160), new T.MeshBasicMaterial({ map: floorTex })); floor.rotation.x = -Math.PI / 2; sc.add(floor);
-    const ceilMat = new T.MeshBasicMaterial({ color: 0x0a1122, transparent: true });
+    /* two gold lines on the floor and one long light overhead pull you down the tunnel */
+    const band = (a, b, y, color, opacity, up) => { const m = new T.Mesh(new T.RingGeometry(a, b, 180), new T.MeshBasicMaterial({ color, transparent: true, opacity, toneMapped: false, fog: true, side: T.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; sc.add(m); return m };
+    band(14.02, 14.07, .012, 0xffcb05, .95); band(17.12, 17.17, .012, 0xffcb05, .95);
+    const roof = [[13.9, 14.06], [16.5, 16.66]].flatMap(([a, b]) => [band(a, b, H - .03, 0xf4f8ff, 1), band(a - .35, b + .35, H - .02, 0x5fa4f2, .32)]);
+    const ceilMat = new T.MeshBasicMaterial({ color: 0x04142b, transparent: true });
     const ceil = new T.Mesh(new T.CircleGeometry(R, 160), ceilMat); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; sc.add(ceil);
-    const glowTex = mkCanvas(256, 512, x => {
-      const g = x.createRadialGradient(128, 288, 8, 128, 288, 190);
-      g.addColorStop(0, 'rgba(246,220,184,.95)'); g.addColorStop(.32, 'rgba(246,220,184,.55)'); g.addColorStop(.66, 'rgba(246,220,184,.18)'); g.addColorStop(1, 'rgba(246,220,184,0)');
-      x.fillStyle = g; x.fillRect(0, 0, 256, 512);
-      x.globalCompositeOperation = 'destination-in';
-      const m = x.createLinearGradient(0, 0, 0, 512); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.4, 'rgba(0,0,0,1)'); m.addColorStop(.7, 'rgba(0,0,0,.16)'); m.addColorStop(.9, 'rgba(0,0,0,0)');
-      x.fillStyle = m; x.fillRect(0, 0, 256, 512);
+    /* a lit arch behind each piece: sand behind dark clothes, blue behind light ones, a maize edge on both */
+    const archTex = light => mkCanvas(1024, 1440, (x, w, h) => {
+      const m = 40, path = () => { const q = w / 2 - m; x.beginPath(); x.moveTo(m, h); x.lineTo(m, m + q); x.arc(w / 2, m + q, q, Math.PI, 0); x.lineTo(w - m, h); x.closePath() };
+      path(); const g = x.createRadialGradient(w / 2, h * .5, 20, w / 2, h * .52, h * .62);
+      (light ? [[0, '#fff3dc'], [.4, '#f0d6ae'], [1, '#8f6a3e']] : [[0, '#6db4ff'], [.4, '#2470c9'], [1, '#06305f']]).forEach(([k, c]) => g.addColorStop(k, c)); x.fillStyle = g; x.fill();
+      x.strokeStyle = '#ffcb05'; x.lineWidth = 9; x.shadowColor = '#ffcb05'; x.shadowBlur = 34; path(); x.stroke(); x.shadowBlur = 0; x.stroke();
     });
+    const arches = [archTex(false), archTex(true)];
+    const poolTex = mkCanvas(256, 256, x => { const g = x.createRadialGradient(128, 128, 4, 128, 128, 126); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) });
     const shadowTex = mkCanvas(256, 256, x => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 126); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256) });
     const labelTex = (name, sub) => mkCanvas(640, 260, x => {
-      x.fillStyle = '#b8a888'; x.fillRect(30, 18, 54, 3);
       x.fillStyle = '#f2ece2'; x.textBaseline = 'alphabetic'; let z = 96;
       do { x.font = `italic 800 ${z}px "Barlow Condensed"` } while (x.measureText(name.toUpperCase()).width > 580 && (z -= 6) > 30);
       x.fillText(name.toUpperCase(), 30, 118);
-      x.font = '500 34px "Barlow"'; x.fillStyle = 'rgba(236,211,180,.9)'; if ('letterSpacing' in x) x.letterSpacing = '5px';
-      x.fillText(sub.toUpperCase(), 32, 205);
+      x.font = '500 44px "Barlow"'; x.fillStyle = '#dbe8f8'; x.fillText(sub, 32, 190);
     });
 
     /* ---------- the pieces: dressed models with nobody inside ---------- */
-    const pieces = o.pieces, hits = [], garments = [];
+    const pieces = o.pieces, hits = [], garments = [], labels = [], things = [];
     let turn=0, momentum=0, zoom=1, lift=0, looking=false;
     const held=new Set();
     for (let i = 0; i < pieces.length; i++) {
@@ -74,20 +76,22 @@ window.ValorGallery = (() => {
       g.rotation.y = pc.wall === 'out' ? Math.atan2(-Math.cos(a), -Math.sin(a)) : Math.atan2(Math.cos(a), Math.sin(a));
       sc.add(g);
       const bend = (geo, off) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const d = off + p.getX(i); p.setZ(i, pc.wall === 'out' ? wallR - Math.sqrt(Math.max(1, (wallR - .02) ** 2 - d * d)) : Math.sqrt(Math.max(1, (wallR + .02) ** 2 - d * d)) - wallR) } return geo };
-      const glow = new T.Mesh(bend(new T.PlaneGeometry(4.4, 4.8, 24, 1), 0), new T.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
-      glow.position.set(0, 2.35, 0); glow.renderOrder = 1; g.add(glow);
+      const dark = pc.c === 'navy' || pc.c === 'black', full = pc.p === 'vtech', big = full ? 1.34 : 1.8;
+      const arch = new T.Mesh(bend(new T.PlaneGeometry(3.3, 4.64, 24, 1), 0), new T.MeshBasicMaterial({ map: arches[+dark], transparent: true, depthWrite: false, toneMapped: false })); arch.position.set(0, 2.32, 0); arch.renderOrder = 1; g.add(arch);
+      const pool = new T.Mesh(new T.PlaneGeometry(4.4, 3.4), new T.MeshBasicMaterial({ map: poolTex, color: dark ? 0xffdca0 : 0x5aa6ff, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, .02, 1.3); pool.renderOrder = 2; g.add(pool);
       const d = await ValorShow.dress(pc.look, art);
       d.walk.weight = 0; d.idle.weight = 1; d.mix.setTime(i * .37); d.root.updateMatrixWorld(true);
       d.root.traverse(m => { if (!m.isMesh) return; const k = kindOf(m); if ((k==='pants'&&pc.p!=='vtech')||!['pants', 'jacket', 'pullover', 'beanie'].includes(k)) m.visible = false; m.castShadow = false; m.receiveShadow = false });
-      const holder = new T.Group(); holder.position.set(0, .14, .5); holder.add(d.root); g.add(holder); garments.push({holder,d});
+      const holder = new T.Group(), rest = 1.9 - d.h * big * (full ? .47 : pc.look.beanie ? .74 : .68); holder.position.set(0, rest, .7); holder.scale.setScalar(big); holder.add(d.root); g.add(holder); garments.push({holder,d,rest});
+      const cast = new T.Mesh(bend(new T.PlaneGeometry(2.2, full ? 3.4 : 2.4, 8, 1), 0), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: .42, depthWrite: false })); cast.position.set(.16, full ? 1.8 : 1.74, .015); cast.renderOrder = 2; g.add(cast);
       const sh = new T.Mesh(new T.PlaneGeometry(1.9, 1.9), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-      sh.rotation.x = -Math.PI / 2; sh.position.set(0, .015, .5); sh.renderOrder = 2; g.add(sh);
+      sh.rotation.x = -Math.PI / 2; sh.position.set(0, .03, .85); sh.renderOrder = 3; g.add(sh);
       const sq = matchMedia('(max-width:819px), (orientation:portrait) and (max-width:1100px), (orientation:landscape) and (max-height:500px)').matches;
-      const labOff = (pc.wall === 'out' ? -1 : 1) * (sq ? .8 : 1.45);
+      const labOff = (pc.wall === 'out' ? -1 : 1) * 2.55;
       const lab = new T.Mesh(bend(new T.PlaneGeometry(sq ? 1.25 : 1.4, sq ? .51 : .57, 16, 1), labOff), new T.MeshBasicMaterial({ map: labelTex(pc.name, pc.sub), transparent: true }));
-      lab.position.set(labOff, 1.32, 0); g.add(lab);
-      const hit = new T.Mesh(new T.PlaneGeometry(1.6, 2.15), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
-      hit.position.set(0, 1.05, .5); hit.renderOrder = 3; hit.userData.i = i; g.add(hit); hits.push(hit);
+      lab.position.set(labOff, 1.9, .01); lab.renderOrder = 2; g.add(lab); labels.push(lab);
+      const hit = new T.Mesh(new T.PlaneGeometry(2.3, 3), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+      hit.position.set(0, 1.8, .85); hit.renderOrder = 3; hit.userData.i = i; g.add(hit); hits.push(hit);
       o.onProgress?.(i / pieces.length);
     }
 
@@ -95,15 +99,15 @@ window.ValorGallery = (() => {
     const cam = new T.PerspectiveCamera(56, 1, .05, 140);
     const smallQ = () => matchMedia('(max-width:819px), (orientation:portrait) and (max-width:1100px), (orientation:landscape) and (max-height:500px)').matches;
     let S = smallQ();
-    const TH0 = S ? .55 : .20;
-    const walkPose = th => ({ th, r: S ? 15.4 : 15.6, yaw: S ? -.30 : -.18, y: S ? 1.90 : 1.92, pitch: S ? -.10 : -.12 });
+    const TH0 = S ? .5 : .4;
+    const walkPose = th => ({ th, r: S ? 15.4 : 15.6, yaw: S ? .06 : .12, y: 1.86, pitch: S ? -.02 : -.03 });
     const focusPose = (pc, th) => pc.wall === 'out'
-      ? { th, r: S ? 13.9 : 14.6, yaw: Math.PI / 2, y: S ? 1.05 : 1.25, pitch: S ? -.12 : -.1 }
-      : { th, r: S ? 16.25 : 15.55, yaw: -Math.PI / 2, y: S ? 1.05 : 1.25, pitch: S ? -.12 : -.1 };
+      ? { th, r: S ? 14.15 : 14.35, yaw: Math.PI / 2, y: 1.84, pitch: S ? -.1 : -.06 }
+      : { th, r: S ? 16.05 : 15.85, yaw: -Math.PI / 2, y: 1.84, pitch: S ? -.1 : -.06 };
     const near = (a, ref) => ref + Math.atan2(Math.sin(a - ref), Math.cos(a - ref));
     const mod2 = v => ((v % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-    let pose = { ...walkPose(TH0 + .16), r: walkPose(TH0).r - .35 }, target = TH0, mode = 'walk', focused = -1, tw = null, overTw = null, overMix = 0, dead = false, dragging = false;
-    const camPos = new T.Vector3(), camTgt = new T.Vector3();
+    let pose = { ...walkPose(TH0 + .3), r: walkPose(TH0).r - .2 }, target = TH0, mode = 'walk', focused = -1, tw = null, overTw = null, overMix = 0, dead = false, dragging = false;
+    const eye = new T.Vector3(), camPos = new T.Vector3(), camTgt = new T.Vector3();
     function applyPose(p) {
       camPos.set(p.r * Math.cos(p.th), p.y, p.r * Math.sin(p.th));
       const tx = Math.sin(p.th), tz = -Math.cos(p.th), nx = Math.cos(p.th), nz = Math.sin(p.th);
@@ -182,7 +186,8 @@ window.ValorGallery = (() => {
       if (!pd || e.pointerId !== pd.id) return;
       const wasDrag = pd.moved, quick = performance.now() - pd.t < 500; pd = null; dragging = false;
       if (wasDrag || !quick) return;
-      const i = pick(e);
+      const i = pick(e), far = i >= 0 ? hits[i].getWorldPosition(new T.Vector3()).distanceTo(cam.position) : 1e9, th = ray.intersectObjects(things, true)[0];
+      if (th && th.distance < far && mode === 'walk') { let q = th.object; while (!q.userData.go) q = q.parent; return o.onThing?.(q.userData.go) }
       if (i >= 0) { i === focused ? o.onOpen?.(pieces[i]) : focus(i) }
       else if (mode === 'focus') back();
     };
@@ -210,6 +215,8 @@ window.ValorGallery = (() => {
       if(mode==='walk'&&['w','a','s','d'].includes(k)){held.add(k);tw=null}
       if(k==='escape'&&mode==='focus')back();
     };
+    /* controller: left stick walks, right stick looks, or turns and zooms the piece in front of you */
+    let stick={lx:0,ly:0,rx:0,ry:0};const onPad=e=>{stick=e.detail};addEventListener('valor-pad',onPad);
     const blur=()=>held.clear();
     addEventListener('keydown',walkKey);addEventListener('keyup',walkKey);addEventListener('blur',blur);
     /* ---------- run ---------- */
@@ -230,16 +237,17 @@ window.ValorGallery = (() => {
         cam.position.copy(camPos); cam.lookAt(camTgt);
         overMix = overTw.on ? e : 1 - e;
         if (k >= 1) { const was = overTw.on; overTw = null; if (!was) { setState('walk', -1); target = pose.th } }
-      } else if (tw) {
+      } else if (tw && !(mode==='walk'&&(stick.lx||stick.ly||stick.rx))) {
         const k = tw.dur ? clamp((now - tw.t0) / tw.dur, 0, 1) : 1;
         for (const key of ['th', 'r', 'yaw', 'y', 'pitch']) pose[key] = tw.from[key] + (tw.to[key] - tw.from[key]) * (tw.expo ? EZ.expo(k) : EZ[key](k));
         applyPose(pose);
         if (k >= 1) { const dn = tw.done; tw = null; dn?.() }
       } else {
-        if(mode==='walk'&&held.size){
-          const f=Number(held.has('w'))-Number(held.has('s')),side=Number(held.has('d'))-Number(held.has('a'));
+        if(mode==='walk'&&(stick.rx||stick.ry)){pose.yaw+=stick.rx*dt*1.8;pose.pitch=clamp(pose.pitch-stick.ry*dt*1.2,-.7,.65)}
+        if(mode==='walk'&&(held.size||stick.lx||stick.ly)){
+          const f=Number(held.has('w'))-Number(held.has('s'))-stick.ly,side=Number(held.has('d'))-Number(held.has('a'))+stick.lx;
           const c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);
-          pose.r=clamp(pose.r+dt*3*(s*f+c*side),13,17.2);
+          pose.r=clamp(pose.r+dt*3*(s*f+c*side),14.25,16.9);
           target=pose.th-dt*3*(c*f-s*side)/pose.r;
           pose.th=target;
         }
@@ -247,28 +255,49 @@ window.ValorGallery = (() => {
         if (mode !== 'over') applyPose(pose); else { cam.position.copy(camPos); cam.lookAt(camTgt) }
       }
       const ease=calm()?1:1-Math.exp(-10*dt);
+      if(mode==='focus'&&(stick.rx||stick.ry)){turn+=stick.rx*dt*3;zoom=clamp(zoom-stick.ry*dt*1.2,.85,2.25)}
       if(!pd&&!calm()){turn+=momentum*dt*60;momentum*=Math.exp(-5*dt)}
-      garments.forEach(({holder,d},i)=>{
+      things.forEach(m=>{if(!m.userData.turn)return;eye.copy(cam.position);m.worldToLocal(eye);m.userData.turn.rotation.y=clamp(Math.atan2(eye.x,eye.z),-1.15,1.15)});
+      garments.forEach(({holder,d,rest},i)=>{
         const selected=i===focused;
-        holder.rotation.y+=((selected?turn:0)-holder.rotation.y)*ease;
+        /* clothes turn toward you as you walk by, and give you the wheel once you stop at one */
+        let face=0;if(mode==='walk'&&!calm()){eye.copy(cam.position);holder.parent.worldToLocal(eye);face=clamp(Math.atan2(eye.x,Math.max(.2,eye.z))*.6,-.85,.85)}
+        holder.rotation.y+=((selected?turn:face)-holder.rotation.y)*(selected||calm()?ease:1-Math.exp(-3.5*dt));
         holder.rotation.z=calm()?0:Math.sin(now*.0016+i)*.027+(selected?momentum*.22:0);
-        holder.position.y=.14+(pieces[i].p==='vtech'?0:-.32)+(calm()?0:Math.sin(now*.0017+i)*.028);
-        if(!calm()&&selected)d.mix.update(dt*.48);
+        holder.position.y=rest+(calm()?0:Math.sin(now*.0017+i)*.045);
+        const off=labels[i].material;off.opacity+=((mode==='focus'?0:1)-off.opacity)*ease;
+        /* the cloth keeps breathing on anything near enough to see */
+        if(!calm()&&(selected||Math.abs(near(pieces[i].a,pose.th)-pose.th)<1.1))d.mix.update(dt*.6);
       });
       if(mode==='focus'&&!overTw){
         cam.position.y+=lift;cam.lookAt(camTgt.x,camTgt.y+lift,camTgt.z);
       }
-      const magnify=mode==='focus'?zoom*(pieces[focused].p==='vtech'?1:1.35):1;
+      const magnify=mode==='focus'?zoom:1;
       cam.zoom+=(magnify-cam.zoom)*ease;cam.updateProjectionMatrix();
-      ceilMat.opacity = 1 - overMix; ceil.visible = overMix < .98;
+      ceilMat.opacity = 1 - overMix; ceil.visible = overMix < .98; roof.forEach(m => { m.visible = overMix < .3 });
       sc.fog.near = 12 + 60 * overMix; sc.fog.far = 42 + 90 * overMix;
-      if (hoverE && !pd) { cv.style.cursor = pick(hoverE) >= 0 ? 'pointer' : ''; hoverE = null }
+      if (hoverE && !pd) { cv.style.cursor = pick(hoverE) >= 0 || (mode === 'walk' && ray.intersectObjects(things, true).length) ? 'pointer' : ''; hoverE = null }
       r.render(sc, cam);
     }
     applyPose(pose); r.render(sc, cam);
     o.onProgress?.(1); o.onReady?.();
     glide(walkPose(TH0), 1.4, null, true);
     raf = requestAnimationFrame(frame);
+    /* pictures on the outside wall, one-of-ones along the inside, once the hall is open */
+    (async () => {
+      await Collection.load('pieces'); await Collection.load('decor');
+      const D = Math.PI / 180, at = (w, deg, m, go, r, y) => { if (dead) return; const a = deg * D; m.position.set(r * Math.cos(a), y, r * Math.sin(a)); m.rotation.y = w === 'out' ? Math.atan2(-Math.cos(a), -Math.sin(a)) : Math.atan2(Math.cos(a), Math.sin(a)); m.userData.go = go; sc.add(m); things.push(m) };
+      const wall = ['r07', 'r05', 'r01', 'r24', 'r02', 'r06', 'r03', 'r11', 'r08', 'r28', 'r16', 'r27', 'r15', 'r25', 'r18'], spots = [0, -120, -240].flatMap(b => [-24, -35, -60, -85, -96].map(d => [b + d, d === -60 ? 2.7 : 1.9]));
+      const inside = [['lion-speaker', 1.9], ['ball-throne', 1.8], ['lion-arcade', 2], ['eclipse-throne', 1.9], ['lion-suitcase', 1.8], ['headphone-throne', 2]], where = [-20, 20, -100, -140, -220, -260];
+      const stone = new T.MeshStandardMaterial({ color: 0x0c2f5e, roughness: .35, metalness: .3 }), base = new T.CylinderGeometry(.78, .84, .3, 48), lip = new T.TorusGeometry(.785, .014, 8, 72), gold = new T.MeshBasicMaterial({ color: 0xffcb05, toneMapped: false });
+      const order = [...spots.map(([d, h], i) => ({ d, h, id: wall[i], pic: 1 })), ...inside.map(([id, size], i) => ({ d: where[i], id, size }))].sort((a, b) => Math.abs(near(a.d * D, pose.th) - pose.th) - Math.abs(near(b.d * D, pose.th) - pose.th));
+      for (const t of order) {
+        if (dead) return;
+        if (t.pic) at('out', t.d, await Decor.frame(t.id, t.h), 'a.' + t.id, R - .07, 2.35);
+        else { const g = new T.Group(), m = await Decor.piece(t.id, { size: t.size, detail: 3 }), b = new T.Mesh(base, stone), l = new T.Mesh(lip, gold); b.position.y = .15; l.rotation.x = Math.PI / 2; l.position.y = .3; m.position.y = .3; g.add(m, b, l); g.userData.turn = m; at('in', t.d, g, 'p.' + t.id, RIN + .95, 0) }
+        await new Promise(k => setTimeout(k, 10));
+      }
+    })().catch(e => dead || console.warn(e));
     const api = {
       inspect(action){
         if(action==='turn')turn+=Math.PI;
@@ -276,7 +305,7 @@ window.ValorGallery = (() => {
         if(action==='look'){looking=!looking;if(!looking)glide(walkPose(pose.th),.45);return looking}
         if(action==='walk')back();
       },
-      stop() { removeEventListener('keydown',walkKey);removeEventListener('keyup',walkKey);removeEventListener('blur',blur);dead = true; cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss() },
+      stop() { removeEventListener('keydown',walkKey);removeEventListener('keyup',walkKey);removeEventListener('blur',blur);removeEventListener('valor-pad',onPad);dead = true; cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss() },
       focus, next: () => stepPiece(1), prev: () => stepPiece(-1), back, overhead,
       get focused() { return focused }, get mode() { return mode },
       _: { sc, cam, r, get pose() { return pose }, hits },

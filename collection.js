@@ -9,15 +9,24 @@ window.Collection = (() => {
     return loads.get(file);
   }
   async function engine(){for(const file of ['three','art','show'])await load(file)}
+  /* the prints as textures. The lion is an SVG and WebGL refuses those, so everything goes through a canvas first. */
+  async function prints(){
+    const T=THREE;
+    return Object.fromEntries(await Promise.all(Object.entries(ValorArt).map(async([k,src])=>{
+      const i=new Image();i.src=src;await i.decode();
+      const n=/svg/.test(src.slice(0,30))?666/i.naturalHeight:1,c=document.createElement('canvas');c.width=i.naturalWidth*n;c.height=i.naturalHeight*n;
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return [k,t];
+    })));
+  }
   const number=i=>String(i+1).padStart(2,'0');
   function rail(pieces){
     const root=document.querySelector('#rail'), $=s=>root.querySelector(s);
     const title=i=>pieces[i].name+' · '+P[pieces[i].p].colors.find(c=>c.id===pieces[i].c).name;
-    root.innerHTML=`<div class="racktop"><button data-exit hidden>← Back to rail</button><span>The collection &nbsp; / &nbsp; 06</span><img src="img/word.svg" alt="Valor"><button data-bag>Bag ↗</button></div>
+    root.innerHTML=`<div class="racktop"><button data-exit hidden>Back to the rail</button><span>Six pieces</span><img src="img/word.svg" alt="Valor"><button data-bag>Bag</button></div>
       <div class="rackview"><div class="barrod"></div><canvas aria-hidden="true"></canvas><div class="choices">${pieces.map((p,i)=>`<button aria-label="${esc(title(i))}"><img src="img/${P[p.p].colors.find(c=>c.id===p.c).photos[0]}.webp" alt=""></button>`).join('')}</div>
       <div class="pricecard"></div></div>
       <div class="rackinfo"><small></small><h2></h2><div data-options></div><button class="btn" data-view>View piece</button></div>
-      <div class="racknav"><button aria-label="Previous look">←</button><span></span><button aria-label="Next look">→</button></div>`;
+      <div class="racknav"><button aria-label="Previous look"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button aria-label="Next look"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
     const buttons=[...root.querySelectorAll('.choices button')],cv=$('canvas'),view=$('.rackview');
     let idx=2,open=false,visible=false,raf,rot=0,velocity=0,drag=null,render,started=false;
     function wake(){if(visible&&render&&!raf)raf=requestAnimationFrame(render)}
@@ -37,7 +46,7 @@ window.Collection = (() => {
           $(".pricecard").textContent=money(priceOf(p,form.querySelector('input[name$="s"]:checked')?.value));
           if(s.color!==color.id)choose(pieces.findIndex(v=>v.p===p.id&&v.c===s.color),true)
         }});
-        form.insertAdjacentHTML('beforeend','<button class="link" data-flip>Turn around ↻</button>');
+        form.insertAdjacentHTML('beforeend','<button class="link" data-flip>Turn around</button>');
         $('[data-flip]').onclick=()=>{rot+=Math.PI;velocity=0;wake()};
       }
       wake();
@@ -84,9 +93,7 @@ window.Collection = (() => {
       for(const [x,y,z,power] of [[3,5,5,2],[-3,4,-3,2.4]]){
         const light=new T.DirectionalLight(0xffffff,power);light.position.set(x,y,z);scene.add(light)
       }
-      const art=Object.fromEntries(await Promise.all(Object.entries(ValorArt).map(async([k,v])=>{
-        const t=await new T.TextureLoader().loadAsync(v);t.colorSpace=T.SRGBColorSpace;return [k,t]
-      })));
+      const art=await prints();
       const clothes=[],wire=new T.MeshStandardMaterial({color:0x202a38,metalness:.32});
       for(const [i,p] of pieces.entries()){
         const d=await ValorShow.dress(p.look,art);
@@ -112,8 +119,8 @@ window.Collection = (() => {
         const h=6*height/width;
         clothes.forEach((c,i)=>{
           const selected=i===idx,hero=open&&selected,side=Math.sign(i-idx);
-          const scale=Math.min(selected?1.69:1.18,h*(pieces[i].look.beanie?.57:.68));
-          const goal={x:hero?0:(i-2.5)*.87+(selected?0:side*.34),s:hero?Math.min(4.75,h*(pieces[i].look.beanie?.64:.74)):scale,y:hero?.025*h:0,a:hero?rot:selected?0:-.98};
+          const scale=Math.min(selected?2.6:1.95,h*(pieces[i].look.beanie?selected?.75:.72:1.12))*(pieces[i].p==='vtech'&&!selected?.94:1);
+          const goal={x:hero?0:(i-2.5)*.8+(selected?0:side*.42),s:hero?Math.min(4.75,h*(pieces[i].look.beanie?.64:.74)):scale,y:hero?.025*h:0,a:hero?rot:selected?0:-1.12};
           const prev=c.x;
           for(const k of ['x','y','s','a']){
             const delta=goal[k]-c[k];
@@ -176,5 +183,5 @@ window.Collection = (() => {
     }
     draw(0);draw(1);suggest();
   }
-  return {rail,load,engine,compare};
+  return {rail,load,engine,prints,compare};
 })();
