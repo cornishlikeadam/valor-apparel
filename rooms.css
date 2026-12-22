@@ -2,7 +2,7 @@
 .room{min-height:100svh;background:var(--snow)}
 .rtop{display:flex;align-items:center;gap:1rem;min-height:64px;padding:0 var(--edge)}
 .rtop .brand img{height:44px}.rtop .back{margin-left:auto}
-.demo-tag{background:var(--sand);color:var(--navy);border:0;font-weight:600;font-size:.9375rem;padding:.2rem .7rem;min-height:32px}
+.demo-tag{background:var(--sand);color:var(--navy);border:0;font-weight:600;font-size:.9375rem;padding:.2rem .7rem;min-height:44px;display:inline-grid;place-items:center;text-decoration:none}
 .wrap{padding:clamp(1.25rem,3vw,2.5rem) var(--edge) clamp(3rem,6vw,6rem);display:grid;gap:clamp(1.5rem,3vw,2.5rem)}
 .wrap h1{font-size:clamp(2.75rem,6vw,5.5rem)}
 .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
@@ -93,7 +93,7 @@ input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
 @media (max-width:900px){.two,.cut,.revs,.tourl{grid-template-columns:1fr}.sumside{position:static}.doors{grid-template-columns:1fr 1fr}.stat{grid-template-columns:1fr 1fr}.phones{grid-template-columns:minmax(0,420px)}.deck{grid-template-columns:1fr;justify-items:center;gap:.75rem;padding-bottom:1rem}.deck .r{justify-self:center}.deck .m{order:-1}.wearing{bottom:240px}.trk li{font-size:.875rem}.rail{grid-auto-columns:82%}}
 @media (max-width:560px){.fgrid,.paybox{grid-template-columns:1fr}.fgrid .w{grid-column:auto}.qtys{grid-template-columns:repeat(3,1fr)}.tray{width:76px;height:95px;top:72px}.doors a{min-height:150px;padding:1rem}.doors b{font-size:1.6rem}.rtop .word{display:none}.vote b{padding:.5rem;font-size:.9375rem;display:grid}.orow .face{grid-template-columns:auto 1fr}.orow .face .btn{grid-column:1/-1}}
 .media .mhead .btn.line{color:#fff;border-color:#fff;justify-self:start}.media .mhead .btn.line:hover{background:#ffffff1f}
-.fit{margin:.2rem 0 0;min-height:36px;padding:.2rem 0;display:block}.mini .fit{display:none}
+.fit{margin:.2rem 0 0;display:block}.mini .fit{display:none}
 @media (max-width:560px){.nstory{display:none}}
 
 /* the runway is pale, so the controls sit on their own dark ground */
@@ -110,3 +110,4 @@ input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
 @media (max-width:700px){.stagev{width:100%;height:auto}}
 @media (max-width:560px){.top nav a[href="#show"]{display:none}}
 @media (max-width:360px){.room .seg button{padding-inline:.5rem;font-size:.875rem}.cal button{font-size:.9375rem;padding:0;min-width:0}.cut{min-width:0}.home .demo-tag{padding:.2rem .45rem}}
+.room h1:focus{outline:none}

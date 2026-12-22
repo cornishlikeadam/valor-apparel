@@ -25,17 +25,17 @@ button{cursor:pointer}
 .fine{font-size:.9375rem;line-height:1.45}
 
 /* header */
-.top{height:64px;display:flex;align-items:center;gap:2rem;padding:0 var(--edge)}
-.brand{display:flex;align-items:center;gap:.6rem;min-height:44px}.brand img{height:44px;width:auto}.brand .word{height:20px}
+.top{min-height:64px;display:flex;align-items:center;gap:2rem;padding:0 var(--edge)}
+.brand{display:flex;align-items:center;gap:.6rem;min-height:44px;min-width:44px}.brand img{height:44px;width:auto}.brand .word{height:20px}
 .top nav{display:flex;gap:1.75rem;margin-left:auto}
 .top nav a{text-decoration:none;font-weight:500;padding:.65rem 0}.top nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
-.bagbtn,.btn{white-space:nowrap}.bagbtn,.plain{background:none;border:0;padding:.65rem 0;min-height:44px;font-weight:500}
+.bagbtn,.btn{white-space:nowrap}.bagbtn,.plain{background:none;border:0;padding:.65rem 0;min-height:44px;min-width:44px;font-weight:500}
 .bagbtn:hover,.plain:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
 #bagn{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;background:var(--navy);color:#fff;font-size:.875rem;font-variant-numeric:tabular-nums;margin-left:.25rem}
 
 /* the pad */
-.stage{display:grid;grid-template:"pad pad" minmax(420px,calc(100svh - 64px - 108px)) "h1 ctl" minmax(108px,auto)/1fr auto;column-gap:2rem}
-.stage h1{grid-area:h1;align-self:center;padding-left:var(--edge);font-size:clamp(2.25rem,3.7vw,4.5rem);white-space:nowrap}
+.stage{display:grid;grid-template:"pad pad" minmax(420px,calc(100svh - 64px - 108px)) "h1 ctl" minmax(108px,auto)/minmax(0,1fr) auto;column-gap:2rem}
+.stage h1{grid-area:h1;align-self:center;padding-left:var(--edge);font-size:clamp(2.25rem,3.7vw,4.5rem)}
 .ctl{grid-area:ctl;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding-right:var(--edge)}
 .seg{display:inline-flex;border:1.5px solid var(--navy)}
 .seg button{background:none;border:0;padding:.4rem .85rem;min-height:44px;min-width:44px;font-weight:500}

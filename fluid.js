@@ -145,7 +145,7 @@ window.Fluid = (() => {
     const bs = () => [...box.querySelectorAll('button')], on = () => bs().find(b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true');
     const t = document.createElement('i'); t.className = 'thumb'; t.setAttribute('aria-hidden', 'true'); box.prepend(t); box.classList.add('fluid');
     const x = new Spring(0, v => { t.style.translate = `${v}px 0` }, { response: .32, damping: .86 }), w = new Spring(0, v => { t.style.width = Math.max(0, v) + 'px' }, { response: .32 });
-    const go = instant => { const b = on(); t.hidden = !b; if (!b) return; x.to(b.offsetLeft, { instant }); w.to(b.offsetWidth, { instant }) };
+    const go = instant => { const b = on(); t.hidden = !b; if (!b) return; x.to(b.offsetLeft, { instant }); w.to(Math.ceil(b.getBoundingClientRect().width / (box.getBoundingClientRect().width / box.offsetWidth || 1)), { instant }) };
     new MutationObserver(() => go()).observe(box, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected'] });
     new ResizeObserver(() => go(true)).observe(box); go(true);
     return { go };
