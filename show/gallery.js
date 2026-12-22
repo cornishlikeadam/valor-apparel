@@ -64,7 +64,9 @@ window.ValorGallery = (() => {
     });
 
     /* ---------- the pieces: dressed models with nobody inside ---------- */
-    const pieces = o.pieces, hits = [];
+    const pieces = o.pieces, hits = [], garments = [];
+    let turn=0, momentum=0, zoom=1, lift=0, looking=false;
+    const held=new Set();
     for (let i = 0; i < pieces.length; i++) {
       const pc = pieces[i], a = pc.a, wallR = pc.wall === 'out' ? R : RIN;
       const g = new T.Group();
@@ -76,8 +78,8 @@ window.ValorGallery = (() => {
       glow.position.set(0, 2.35, 0); glow.renderOrder = 1; g.add(glow);
       const d = await ValorShow.dress(pc.look, art);
       d.walk.weight = 0; d.idle.weight = 1; d.mix.setTime(i * .37); d.root.updateMatrixWorld(true);
-      d.root.traverse(m => { if (!m.isMesh) return; const k = kindOf(m); if (!['pants', 'jacket', 'pullover', 'beanie'].includes(k)) m.visible = false; m.castShadow = false; m.receiveShadow = false });
-      const holder = new T.Group(); holder.position.set(0, .14, .5); holder.add(d.root); g.add(holder);
+      d.root.traverse(m => { if (!m.isMesh) return; const k = kindOf(m); if ((k==='pants'&&pc.p!=='vtech')||!['pants', 'jacket', 'pullover', 'beanie'].includes(k)) m.visible = false; m.castShadow = false; m.receiveShadow = false });
+      const holder = new T.Group(); holder.position.set(0, .14, .5); holder.add(d.root); g.add(holder); garments.push({holder,d});
       const sh = new T.Mesh(new T.PlaneGeometry(1.9, 1.9), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
       sh.rotation.x = -Math.PI / 2; sh.position.set(0, .015, .5); sh.renderOrder = 2; g.add(sh);
       const sq = matchMedia('(max-width:819px), (orientation:portrait) and (max-width:1100px), (orientation:landscape) and (max-height:500px)').matches;
@@ -112,7 +114,9 @@ window.ValorGallery = (() => {
     function glide(to, dur = .95, done, expo = false) {
       tw = { t0: performance.now(), dur: calm() ? 0 : dur * 1000, from: { ...pose }, to, done, expo };
     }
-    function setState(m, i) { mode = m; focused = i; o.onState?.(m, i) }
+    function setState(m, i) {
+      turn=momentum=lift=0;zoom=1;looking=false;held.clear();
+      mode = m; focused = i; o.onState?.(m, i) }
     function focus(i) {
       if (dead) return;
       if (mode === 'over') { overhead(false); setTimeout(() => focus(i), calm() ? 0 : 900); return }
@@ -157,16 +161,21 @@ window.ValorGallery = (() => {
       return h ? h.object.userData.i : -1;
     };
     let pd = null, hoverE = null;
-    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId) } catch {} pd = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), target0: target, moved: false } });
+    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId) } catch {} pd = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), target0: target, moved: false, turn, lift, yaw:pose.yaw, pitch:pose.pitch, last:e.clientX } });
     cv.addEventListener('pointermove', e => {
       if (pd && e.pointerId === pd.id) {
         const dx = e.clientX - pd.x, dy = e.clientY - pd.y;
         if (!pd.moved && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
           pd.moved = true;
-          if (mode !== 'walk') back();
-          pd.target0 = target; tw = null; dragging = true;
+          if(mode==='over'){back();pd=null;return}
+          if(mode==='walk'){pd.target0=pose.th;tw=null;dragging=true}
         }
-        if (pd.moved) target = pd.target0 + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (S ? .0042 : .0022);
+        if(pd.moved&&mode==='focus'){
+          turn=pd.turn+dx*.014;lift=clamp(pd.lift+dy*.002,-.45,.45);
+          momentum=clamp((e.clientX-pd.last)*.008,-.13,.13);pd.last=e.clientX;
+        }else if(pd.moved&&looking){
+          pose.yaw=pd.yaw-dx*.005;pose.pitch=clamp(pd.pitch+dy*.004,-.7,.65);target=pose.th;
+        }else if (pd.moved) target = pd.target0 + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (S ? .0042 : .0022);
       } else if (!pd && e.pointerType === 'mouse') hoverE = e;
     });
     const endPointer = e => {
@@ -182,6 +191,7 @@ window.ValorGallery = (() => {
     cv.addEventListener('wheel', e => {
       if (e.ctrlKey) return;
       e.preventDefault();
+      if(mode==='focus'){zoom=clamp(zoom-e.deltaY*.0015,.85,2.25);return}
       if (mode !== 'walk') { back(); return }
       tw = null;
       target += -e.deltaY * (e.deltaMode === 1 ? 33 : 1) * .0016;
@@ -193,6 +203,15 @@ window.ValorGallery = (() => {
       else if (e.key === 'Enter' && focused >= 0) o.onOpen?.(pieces[focused]);
     });
 
+    const walkKey=e=>{
+      if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;
+      const k=e.key.toLowerCase();
+      if(e.type==='keyup'){held.delete(k);return}
+      if(mode==='walk'&&['w','a','s','d'].includes(k)){held.add(k);tw=null}
+      if(k==='escape'&&mode==='focus')back();
+    };
+    const blur=()=>held.clear();
+    addEventListener('keydown',walkKey);addEventListener('keyup',walkKey);addEventListener('blur',blur);
     /* ---------- run ---------- */
     let last = 0, raf = 0, pr = Math.min(devicePixelRatio, 1.75);
     function size() {
@@ -217,9 +236,30 @@ window.ValorGallery = (() => {
         applyPose(pose);
         if (k >= 1) { const dn = tw.done; tw = null; dn?.() }
       } else {
+        if(mode==='walk'&&held.size){
+          const f=Number(held.has('w'))-Number(held.has('s')),side=Number(held.has('d'))-Number(held.has('a'));
+          const c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);
+          pose.r=clamp(pose.r+dt*3*(s*f+c*side),13,17.2);
+          target=pose.th-dt*3*(c*f-s*side)/pose.r;
+          pose.th=target;
+        }
         if (mode === 'walk') pose.th = dragging || calm() ? target : pose.th + (target - pose.th) * (1 - Math.exp(-dt / .36));
         if (mode !== 'over') applyPose(pose); else { cam.position.copy(camPos); cam.lookAt(camTgt) }
       }
+      const ease=calm()?1:1-Math.exp(-10*dt);
+      if(!pd&&!calm()){turn+=momentum*dt*60;momentum*=Math.exp(-5*dt)}
+      garments.forEach(({holder,d},i)=>{
+        const selected=i===focused;
+        holder.rotation.y+=((selected?turn:0)-holder.rotation.y)*ease;
+        holder.rotation.z=calm()?0:Math.sin(now*.0016+i)*.027+(selected?momentum*.22:0);
+        holder.position.y=.14+(pieces[i].p==='vtech'?0:-.32)+(calm()?0:Math.sin(now*.0017+i)*.028);
+        if(!calm()&&selected)d.mix.update(dt*.48);
+      });
+      if(mode==='focus'&&!overTw){
+        cam.position.y+=lift;cam.lookAt(camTgt.x,camTgt.y+lift,camTgt.z);
+      }
+      const magnify=mode==='focus'?zoom*(pieces[focused].p==='vtech'?1:1.35):1;
+      cam.zoom+=(magnify-cam.zoom)*ease;cam.updateProjectionMatrix();
       ceilMat.opacity = 1 - overMix; ceil.visible = overMix < .98;
       sc.fog.near = 12 + 60 * overMix; sc.fog.far = 42 + 90 * overMix;
       if (hoverE && !pd) { cv.style.cursor = pick(hoverE) >= 0 ? 'pointer' : ''; hoverE = null }
@@ -230,7 +270,13 @@ window.ValorGallery = (() => {
     glide(walkPose(TH0), 1.4, null, true);
     raf = requestAnimationFrame(frame);
     const api = {
-      stop() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss() },
+      inspect(action){
+        if(action==='turn')turn+=Math.PI;
+        if(action==='near'||action==='far')zoom=clamp(zoom+(action==='near'?.25:-.25),.85,2.25);
+        if(action==='look'){looking=!looking;if(!looking)glide(walkPose(pose.th),.45);return looking}
+        if(action==='walk')back();
+      },
+      stop() { removeEventListener('keydown',walkKey);removeEventListener('keyup',walkKey);removeEventListener('blur',blur);dead = true; cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss() },
       focus, next: () => stepPiece(1), prev: () => stepPiece(-1), back, overhead,
       get focused() { return focused }, get mode() { return mode },
       _: { sc, cam, r, get pose() { return pose }, hits },

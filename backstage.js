@@ -33,12 +33,8 @@ window.Backstage = async (el,bye)=>{
   }
   $('[data-art]').onclick=original;$('dialog button').onclick=()=>dialog.close();
   try{
-    for(const [i,f] of ['three','art','show','prints'].entries()){
-      if(dead)return;
-      if(window['_l'+i]&&i<3||i===3&&window.ArchivePrints)continue;
-      await new Promise((ok,no)=>{const s=document.createElement('script');s.src='show/'+f+'.js';s.onload=ok;s.onerror=no;document.head.append(s)});
-      if(i<3)window['_l'+i]=1;
-    }
+    await Collection.engine();
+    await Collection.load('prints');
     if(dead)return;
     const T=THREE,world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.04,50);
     renderer=new T.WebGLRenderer({canvas:cv,antialias:true});

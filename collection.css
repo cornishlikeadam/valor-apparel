@@ -1,0 +1,46 @@
+#rail{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr auto;align-items:center;background:radial-gradient(ellipse at 45% 40%,#fff8eb,#ead9c3);padding:24px var(--edge) 32px;margin-top:4px;overflow:hidden}
+.racktop,.racknav{display:flex;align-items:center;gap:14px;font-size:.88rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.racktop{grid-column:1/-1;justify-content:space-between;min-height:54px;position:relative;z-index:2}
+.racktop img{position:absolute;left:50%;transform:translateX(-50%);width:120px}
+.racktop button,.racknav button{border:1px solid;background:none;min-height:44px;min-width:44px;border-radius:50px;padding:6px 14px}
+.racktop button:hover,.racknav button:hover{background:var(--navy);color:white}
+.rackview{position:relative;grid-column:1/-1;width:100%;height:clamp(260px,39vw,680px);touch-action:pan-y}
+.rackview canvas,.choices,.rackview:after{position:absolute;inset:0;width:100%;height:100%}
+.barrod{position:absolute;top:14%;height:7px;left:2%;right:2%;background:linear-gradient(#243043,#91969d 36%,#1c2637 90%);box-shadow:0 7px 12px #39230833;border-radius:5px;transform:translateY(-50%)}
+.barrod:after,.barrod:before{content:"";position:absolute;top:-8px;left:-4px;width:9px;height:23px;background:var(--deep);border-radius:3px}.barrod:after{left:auto;right:-4px}
+.choices{display:flex;align-items:stretch}.choices button{flex:1;min-width:0;border:none;background:none;padding:0}.choices img{width:100%;mix-blend-mode:multiply;max-height:90%;object-fit:contain}
+.ready .choices img,.pricecard,.examining .choices{display:none}
+.rackinfo h2{font-size:clamp(2.3rem,5vw,5.3rem);margin:.35rem 0 .7rem}
+.rackinfo small{font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.racknav{justify-content:end}.racknav button{font-size:1.3rem}
+#rail.examining{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);column-gap:3vw}
+.examining .rackview{grid-column:1;grid-row:2/4;height:clamp(440px,44vw,720px);cursor:grab}
+.examining .rackview:active{cursor:grabbing}.examining .barrod{opacity:.22}.examining .racknav{justify-content:start;margin-top:16px}
+.examining .rackinfo{align-self:end}.examining .racknav{align-self:start}
+.examining .rackinfo h2{font-size:clamp(2.5rem,4vw,4rem)}
+.examining .pricecard{display:block;position:absolute;top:14%;right:14%;background:#12203b;color:#ffe6bc;padding:20px 10px 12px;transform:rotate(10deg);font-weight:600;pointer-events:none;transform-origin:top}
+.pricecard:before{content:"";position:absolute;left:50%;top:-25px;height:36px;width:2px;background:#12203b}
+.rackinfo .form{gap:12px}.rackinfo .form>p:first-child,.rackinfo .fitrow{display:none}
+.rackinfo .opts label{background:#ffffff55}.rackinfo .opts label:has(:checked){background:var(--navy);color:white}
+.rackinfo [data-flip]{margin-top:12px}.flat [data-flip]{display:none}.flat .choices{display:flex}.flat.examining .choices button[aria-pressed=false]{display:none}
+@media(max-width:760px){
+#rail,#rail.examining{grid-template-columns:100%;gap:12px;padding:12px 16px 24px}
+.racktop{font-size:.68rem;letter-spacing:.05em}.racktop img{width:75px}.racktop button{padding:5px 10px}
+.rackview{height:clamp(155px,49vw,300px)}.racknav{justify-content:start}
+.examining .rackview{grid-row:auto;height:clamp(275px,86vw,420px)}.examining .rackinfo h2{font-size:2.3rem}
+.examining .pricecard{right:5%;padding:13px 7px 6px}
+}
+.inspect{position:absolute;z-index:5;right:var(--edge);top:82px}.inspect div{display:flex;gap:6px}
+.inspect button,.roomtools button{padding:9px 15px;min-height:44px;min-width:44px;border:1px solid #ffffff73;border-radius:40px;background:#101b30dd;color:#fff}
+.inspect button:hover,.inspect button[aria-pressed=true],.roomtools button:hover{background:var(--sand);color:var(--navy)}
+.piecephotos{display:flex;gap:6px;margin-bottom:14px}.piecephotos img{min-width:0;flex:1;max-height:32svh;object-fit:contain;background:#edf0f4}
+.studying [data-over]{display:none}.studying .gcap h2{font-size:clamp(2rem,4vw,3.5rem)}
+@media(max-width:760px){
+.examining .rackview{height:clamp(235px,70vw,360px)}.examining .racknav{margin:0}
+.studying .gfoot{gap:6px}.studying .gcap{gap:4px}.studying .ghint,.studying .gdots{display:none}.studying .gctl{position:absolute;right:var(--edge);bottom:var(--edge)}.studying [data-open]{font-size:.9rem;padding:10px;max-width:58vw}.inspect{top:68px}
+}
+.extras{margin-top:18px;border-top:1px solid #c6cedb;padding-top:12px}.extras summary{font-weight:600;cursor:pointer;padding:8px 0}.pairing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 20px}
+.pairing article{display:flex;flex-direction:column;gap:8px}.pairing img{height:145px;object-fit:contain;background:#f2f2f2}.pairing p{font-size:.9rem;flex:1}.pairing select,.pairing .btn{width:100%;padding:8px 4px;min-height:44px;font-size:.95rem}
+.extra{display:flex;align-items:center;gap:10px;font-size:.95rem;background:#f2f4f8;padding:10px}.extra img{width:52px;height:66px;object-fit:contain}.extra button{margin-left:auto}
+.extras [role=status]{font-size:.95rem;margin-top:10px}
+@media(min-width:901px){.sumside:has(details[open]){position:static}}
