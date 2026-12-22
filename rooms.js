@@ -36,11 +36,11 @@
   let show = null, pending = null;
   R.show = el => {
     el.innerHTML = `<div class="showroom dark">${top(1)}<h1 class="sr">The show</h1><div class="wait"><img src="img/lion-sand.svg" alt=""><p role="status">Dimming the lights</p><div class="bar"><i></i></div></div>
-      <div class="wearing" hidden><h2 data-n></h2><p data-s></p><div class="reach" style="margin:0"><button class="btn sand" type="button" data-buy>Get this look</button><button class="btn line" type="button" data-build>Build your own</button></div></div>
+      <div class="foot"><div class="wearing" hidden><h2 data-n></h2><p data-s></p><div class="reach" style="margin:0"><button class="btn sand" type="button" data-buy>Get this look</button><button class="btn line" type="button" data-build>Build your own</button></div></div>
       <div class="deck" hidden><div class="seg" role="group" aria-label="Where you are sitting">${[['front', 'Front row'], ['pit', 'Photo pit'], ['balcony', 'Balcony'], ['stage', 'Backstage']].map(([k, t], i) => `<button type="button" data-seat="${k}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
-      <div class="m"><button class="clapb" type="button" data-clap>Clap<i></i></button><button class="shutter" type="button" aria-label="Take a picture"></button><button class="plain" type="button" data-music aria-pressed="false" style="min-width:104px">Music on</button></div><div class="r"><button class="plain" type="button" data-pics>Your pictures <span class="num" data-count></span></button></div></div>
+      <div class="m"><button class="clapb" type="button" data-clap><span>Clap</span><i></i></button><button class="shutter" type="button" aria-label="Take a picture"></button><button class="plain" type="button" data-music aria-pressed="false">Play music</button></div><div class="r"><button class="plain" type="button" data-pics>Your pictures <span class="num" data-count></span></button></div></div></div>
       <div class="tray" hidden></div><div class="flash"></div></div>`;
-    const box = $('.showroom', el), cap = $('.wearing', el); let mounted = true; const picCount = () => { $('[data-count]', el).textContent = D.s.photos.length || '' }; picCount(); seg($('.seg', el));
+    const box = $('.showroom', el), cap = $('.wearing', el); let mounted = true; const picCount = () => { $('[data-count]', el).textContent = D.s.photos.length || ''; $('[data-pics]', el).hidden = !D.s.photos.length }; picCount(); seg($('.seg', el));
     (async () => {
       const bar = p => { const b = $('.bar i', el); if (b) b.style.scale = `${p} 1` };
       try {
@@ -50,9 +50,9 @@
       } catch (e) { console.error(e); $('.wait', el).innerHTML = '<p>The 3D show needs a newer browser or graphics turned on. The clothes are still on the pad.</p><a class="btn sand" href="#main">Back to the store</a>' }
     })();
     $('.deck', el).onclick = e => { const s = e.target.closest('[data-seat]'); if (s) { $$('[data-seat]', el).forEach(b => b.setAttribute('aria-pressed', b === s)); show?.seat(s.dataset.seat) } };
-    const heat = new Spring(0, v => { const i = $('.clapb i', el); if (i) i.style.scale = `${clamp(v, 0, 1)} 1` }, { response: .3, eps: .002 }); const cb = $('[data-clap]', el); let hold; const clap = () => { const h = show?.clap() || 0; heat.to(h); clearTimeout(clap.t); clap.t = setTimeout(() => heat.to(0, { response: 2.6 }), 350) };
+    const heat = new Spring(0, v => { const i = $('.clapb i', el); if (i) i.style.scale = `${clamp(v, 0, 1)} 1` }, { response: .3, eps: .002 }); const cb = $('[data-clap]', el); let hold; const clap = () => { const h = show?.clap() || 0; heat.to(h); if (!calm()) navigator.vibrate?.(8); if (h >= 1) { $('[data-clap] span', el).textContent = 'On their feet'; clearTimeout(clap.u); clap.u = setTimeout(() => { const n = $('[data-clap] span', el); if (n) n.textContent = 'Clap' }, 2200) } clearTimeout(clap.t); clap.t = setTimeout(() => heat.to(0, { response: 2.6 }), 350) };
     cb.onpointerdown = e => { if (e.button) return; clap(); hold = setInterval(clap, 190) }; const stop = () => clearInterval(hold); addEventListener('pointerup', stop); addEventListener('pointercancel', stop); cb.onclick = e => { if (!e.detail) clap() };
-    $('[data-music]', el).onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Music off' : 'Music on'; show?.music(on) };
+    $('[data-music]', el).onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Stop music' : 'Play music'; show?.music(on) };
     const snap = () => { if (!show) return; const look = show.now; $('.flash', el).animate([{ opacity: .95 }, { opacity: 0 }], { duration: calm() ? 1 : 420, easing: 'ease-out' }); const u = show.shoot(); if (!u) return; D.set(s => { s.photos = [...s.photos, { u, n: look?.n || 'The show', t: Date.now() }].slice(-8) }); picCount(); fly(u) };
     $('.shutter', el).onclick = snap; const key = e => { if (current === 'show' && e.code === 'Space' && !dlg.open && !/BUTTON|INPUT|TEXTAREA|A/.test(document.activeElement.tagName)) { e.preventDefault(); snap() } }; addEventListener('keydown', key);
     /* the picture leaves the middle of the screen and lands in the tray; catch it on the way if you like */
@@ -262,6 +262,8 @@
     let i = 0; const F0 = D.feed(), now = $('.now span', talk), turn = () => { const a = F0[i++ % 14]; now.innerHTML = `<b>${esc(a.w)}</b> ${esc(a.x)}${a.c === 'just now' ? '' : `, ${esc(a.c)}`}, ${D.ago(a.t)}`; if (calm()) return; const s = new Spring(22, v => { now.style.translate = `0 ${v}px`; now.style.opacity = clamp(1 - v / 22, 0, 1) }, { response: .45, damping: .9 }); s.on(22); s.to(0) }; turn(); setInterval(() => { if (!document.hidden && !current) turn() }, 4200);
   } else if (talk) talk.hidden = true;
   $$('.demo-only').forEach(e => e.hidden = !D.on); if (D.on) nextColor($('#next'));
+  /* what the crowd did inside the show comes back out to the front page */
+  const loud = () => { const c = Object.entries(D.s.claps).sort((a, b) => b[1] - a[1])[0]; $('[data-loud]').textContent = c ? `Loudest so far: ${c[0] === 'yours' ? 'a look you built' : LOOKS.filter(l => l.p + ':' + l.c === c[0]).map(l => `${l.n}, ${l.sub}`)[0]}. ${c[1]} ${c[1] === 1 ? 'clap' : 'claps'}.` : 'Watch the clothes walk. Clap, look around, and take a picture from your seat.' }; if (D.on) { loud(); D.sub(loud) }
 
   /* fit finder, opened from any size row */
   document.addEventListener('click', e => { if (!e.target.closest?.('[data-fit]')) return; const f = e.target.closest('form');

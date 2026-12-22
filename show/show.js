@@ -106,7 +106,7 @@ window.ValorShow = (() => {
     const im = (g, m, n) => { const x = new T.InstancedMesh(g, m, n); x.frustumCulled = false; s.add(x); return x }, N = seats.length, pg = new T.PlaneGeometry(1, 1), I = (k, n, f) => pg.setAttribute(k, new T.InstancedBufferAttribute(new Float32Array(seats.flatMap(f)), n));
     I('at', 4, q => [q.x, q.y, q.z, q.h]); I('who', 4, q => [Math.random() * 8 | 0, q.k, .45 + Math.random() * .4, Math.random() * .3]);
     const pm = new T.ShaderMaterial({ side: 2, uniforms: { map: { value: null }, t: { value: 0 }, heat: { value: 0 }, look: { value: new T.Vector3() }, fogC: { value: s.fog.color } }, vertexShader: `attribute vec4 at,who; uniform float t,heat; uniform vec3 look; varying vec2 u; varying float l,d; varying vec2 v0;
-      void main(){ vec3 c=vec3(at.x+sin(t*.7+who.y)*.015,at.y+.62+heat*.05*abs(sin(t*7.+who.y)),at.z); vec3 dir=cameraPosition-c; float face=atan(look.x-c.x,look.z-c.z),cam=atan(dir.x,dir.z); float k=mod(floor((cam-face)/.7853982+.5),8.);
+      void main(){ vec3 c=vec3(at.x+sin(t*.7+who.y)*.015,at.y+.62+smoothstep(.78,1.,heat)*(.1+.05*fract(who.y*3.7))+heat*.05*abs(sin(t*7.+who.y)),at.z); vec3 dir=cameraPosition-c; float face=atan(look.x-c.x,look.z-c.z),cam=atan(dir.x,dir.z); float k=mod(floor((cam-face)/.7853982+.5),8.);
       vec3 rt=normalize(vec3(dir.z,0.,-dir.x)); vec3 p=c+rt*position.x*.95*at.w+vec3(0.,position.y*.95*at.w,0.); u=(uv+vec2(k,who.x))/8.; v0=uv; l=who.z; d=length(dir); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
       fragmentShader: `uniform sampler2D map; uniform vec3 fogC; varying vec2 u,v0; varying float l,d; void main(){ if(v0.x<.02||v0.x>.98||v0.y<.01||v0.y>.97) discard; vec4 c=texture2D(map,u); if(c.a<.5) discard; vec3 k=c.rgb/c.a*l*mix(.28,1.,smoothstep(.1,.75,v0.y)); gl_FragColor=vec4(mix(k,fogC,smoothstep(12.,34.,d)),1.);
       #include <tonemapping_fragment>
@@ -115,7 +115,7 @@ window.ValorShow = (() => {
     const people = im(pg, pm, N); people.visible = false; const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), O = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 0);
     for (let i = 0; i < N; i++) people.setMatrixAt(i, M);
     const hands = im(new T.SphereGeometry(.05, 8, 6).scale(.8, 1.1, .5), mat(0xffffff, .8), N * 2), phones = im(phone, new T.MeshBasicMaterial({ map: screenTex(), side: 2, toneMapped: false }), seats.filter(q => q.ph).length), c = new T.Color(); seats.forEach((q, i) => { c.set([0x2a1a13, 0x40291d, 0x5a3f30][i % 3]); hands.setColorAt(i * 2, c); hands.setColorAt(i * 2 + 1, c) });
-    function crowd(t, heat, look) { let n = 0; pm.uniforms.t.value = t; pm.uniforms.heat.value = heat; pm.uniforms.look.value.copy(look); seats.forEach((q, i) => { const up = heat * .05 * Math.abs(Math.sin(t * 7 + q.k)), yaw = Math.atan2(look.x - q.x, look.z - q.z), fx = Math.sin(yaw), fz = Math.cos(yaw), cl = Math.abs(Math.sin(t * (13 + q.k % 3) + q.k)); E.set(0, yaw, 0); Q.setFromEuler(E);
+    function crowd(t, heat, look) { let n = 0; pm.uniforms.t.value = t; pm.uniforms.heat.value = heat; pm.uniforms.look.value.copy(look); seats.forEach((q, i) => { const up = heat * .05 * Math.abs(Math.sin(t * 7 + q.k)) + clamp((heat - .78) / .22, 0, 1) * .12, yaw = Math.atan2(look.x - q.x, look.z - q.z), fx = Math.sin(yaw), fz = Math.cos(yaw), cl = Math.abs(Math.sin(t * (13 + q.k % 3) + q.k)); E.set(0, yaw, 0); Q.setFromEuler(E);
         for (const h of [-1, 1]) { const o = (.03 + .1 * cl) * h; M.compose(P.set(q.x + fx * .3 + fz * o, q.y + .5 + Math.min(1, heat * 1.6) * .22 + up, q.z + fz * .3 - fx * o), Q, heat > .03 && q.k % 1 < .4 + heat ? O : Z); hands.setMatrixAt(i * 2 + (h > 0 ? 1 : 0), M) }
         if (q.ph) { M.compose(P.set(q.x + fx * .32, q.y + .86 + up, q.z + fz * .32), Q, O); phones.setMatrixAt(n++, M) } }); for (const x of [hands, phones]) x.instanceMatrix.needsUpdate = true }
     crowd.fill = tx => { pm.uniforms.map.value = tx; people.visible = true };
@@ -165,7 +165,7 @@ window.ValorShow = (() => {
       if (best !== focus) { focus = best; focus && o.onWear?.(focus.look) }
       const f = focus, S = SEATS[seat]; if (f) want.set(f.x * S.follow, seat === 'pit' ? 1.0 : .98, f.z * S.follow); aim.lerp(want, 1 - Math.exp(-dt * 3.2));
       H.crowd(t, heat, aim); const kz = f ? f.z : 0; H.key.target.position.set(0, 1, kz); H.rim.target.position.set(0, 1.2, kz); H.fill.target.position.set(0, 1, kz);
-      H.flashes.forEach((q, i) => { q.material.opacity *= Math.exp(-dt * 14); if (Math.random() < dt * (.35 + heat * 1.5)) { const s = H.seats[Math.random() * H.seats.length | 0]; q.position.set(s.x, s.y + .8, s.z); q.material.opacity = calm() ? 0 : .8 } q.quaternion.copy(cam.quaternion) });
+      H.flashes.forEach((q, i) => { q.material.opacity *= Math.exp(-dt * 14); if (Math.random() < dt * (.35 + heat * 1.5 + (heat > .9 ? 5 : 0))) { const s = H.seats[Math.random() * H.seats.length | 0]; q.position.set(s.x, s.y + .8, s.z); q.material.opacity = calm() ? 0 : .8 } q.quaternion.copy(cam.quaternion) });
       place();
     }
     const dir = new T.Vector3(), UP = new T.Vector3(0, 1, 0), side = new T.Vector3();
