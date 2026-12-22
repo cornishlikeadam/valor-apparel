@@ -37,7 +37,7 @@ button{cursor:pointer}
 .stage{display:grid;grid-template:"pad pad" minmax(420px,calc(100svh - 64px - 108px)) "h1 ctl" minmax(108px,auto)/minmax(0,1fr) auto;column-gap:2rem}
 .stage h1{grid-area:h1;align-self:center;padding-left:var(--edge);font-size:clamp(2.25rem,3.7vw,4.5rem)}
 .ctl{grid-area:ctl;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding-right:var(--edge)}
-.seg{display:inline-flex;border:1.5px solid var(--navy)}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;border:1.5px solid var(--navy)}.seg button{flex:none;white-space:nowrap}.seg button:focus-visible{outline-offset:-5px;outline-color:currentColor;box-shadow:none}
 .seg button{background:none;border:0;padding:.4rem .85rem;min-height:44px;min-width:44px;font-weight:500}
 .seg button+button{border-left:1.5px solid var(--navy)}
 .seg button:hover{background:var(--mist)}.seg [aria-pressed=true]{background:var(--navy);color:#fff}.seg [aria-pressed=true]:hover{background:var(--navy)}
