@@ -1,6 +1,6 @@
 /* rooms: one thing at a time, full height, same square quiet language as the home page */
 .room{min-height:100svh;background:var(--snow)}
-.rtop{display:flex;align-items:center;gap:1rem;min-height:64px;padding:0 var(--edge)}
+.rtop{display:flex;align-items:center;gap:.25rem 1rem;flex-wrap:wrap;min-height:64px;padding:0 var(--edge)}
 .rtop .brand img{height:44px}.rtop .back{margin-left:auto}
 .demo-tag{background:var(--sand);color:var(--navy);border:0;font-weight:600;font-size:.9375rem;padding:.2rem .7rem;min-height:44px;display:inline-grid;place-items:center;text-decoration:none}
 .wrap{padding:clamp(1.25rem,3vw,2.5rem) var(--edge) clamp(3rem,6vw,6rem);display:grid;gap:clamp(1.5rem,3vw,2.5rem)}
@@ -96,9 +96,10 @@
 .teamart{position:relative;background:#e8eaec}.teamart img{width:100%;height:auto}.teamart canvas{position:absolute;inset:0;width:100%;height:100%}
 .qtys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.qtys label{display:grid;gap:.3rem;font-weight:600;text-align:center}.qtys input{width:100%;min-height:50px;text-align:center;border:1.5px solid #7a869e;background:#fff}
 input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
-.tourl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(2rem,5vw,5rem)}.tourl a{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;padding:1rem 0;border-top:1.5px solid #b6bfd0;text-decoration:none}.tourl a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.tourl span{grid-column:1/-1;color:#3d4b66}.tourl .ok{color:#1b6b45;font-weight:600}
-@media (max-width:900px){.two,.cut,.revs,.tourl{grid-template-columns:1fr}.sumside{position:static}.next{grid-template-columns:1fr}.next .pic{min-height:0;height:100vw;max-height:80svh}.desk{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:minmax(0,420px)}.foot{gap:1rem;padding-bottom:1rem}.deck{grid-template-columns:minmax(0,1fr);justify-items:center;gap:.75rem}.deck .r,.deck .seg{justify-self:center}.deck .m{order:-1}.trk li{font-size:.875rem}.rail,.rail.tall{grid-auto-columns:82%;padding-inline:9%}}
-@media (max-width:560px){.fgrid,.paybox{grid-template-columns:1fr}.fgrid .w{grid-column:auto}.qtys{grid-template-columns:repeat(3,1fr)}.tray{width:76px;height:95px;top:72px}.rtop .word{display:none}.orow .face{grid-template-columns:auto 1fr}.orow .face .btn{grid-column:1/-1}}
+.act{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}.act>img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 25%;background:#e8eaec}.act h2{font-size:clamp(2rem,3.4vw,3.25rem);margin-bottom:.75rem}.nextup{font-weight:600}
+.tourl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(2rem,5vw,5rem)}.tourl a{display:grid;align-content:start;grid-template-columns:1fr auto;gap:.15rem 1rem;padding:1rem 0;border-top:1.5px solid #b6bfd0;text-decoration:none}.tourl a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.tourl span{grid-column:1/-1;color:#3d4b66}.tourl .ok{color:#1b6b45;font-weight:600}
+@media (max-width:900px){.two,.cut,.revs,.tourl{grid-template-columns:minmax(0,1fr)}.sumside{position:static}.next{grid-template-columns:1fr}.next .pic{min-height:0;height:100vw;max-height:80svh}.desk{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:minmax(0,420px)}.foot{gap:1rem;padding-bottom:1rem}.deck{grid-template-columns:minmax(0,1fr);justify-items:center;gap:.75rem}.deck .r,.deck .seg{justify-self:center}.deck .m{order:-1}.trk li{font-size:.875rem}.rail,.rail.tall{grid-auto-columns:82%;padding-inline:9%}}
+@media (max-width:560px){.fgrid,.paybox{grid-template-columns:1fr}.fgrid .w{grid-column:auto}.qtys{grid-template-columns:repeat(3,1fr)}.tray{width:76px;height:95px;top:72px}.rtop .word{display:none}.act{grid-template-columns:minmax(0,1fr)}.act>img{display:none}.rtop:has(.nextup) .back{display:none}.rtop .nextup{margin-left:auto}.orow .face{grid-template-columns:auto 1fr}.orow .face .btn{grid-column:1/-1}}
 .media .mhead .btn.line{color:#fff;border-color:#fff;justify-self:start}.media .mhead .btn.line:hover{background:#ffffff1f}
 .fitrow{display:flex;flex-wrap:wrap;gap:0 1.25rem;align-items:center;margin-top:.2rem}.mini .fitrow{display:none}
 @media (max-width:560px){.nstory{display:none}}
