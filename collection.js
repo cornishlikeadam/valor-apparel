@@ -22,8 +22,8 @@ window.Collection = (() => {
   function rail(pieces){
     const root=document.querySelector('#rail'), $=s=>root.querySelector(s);
     const title=i=>pieces[i].name+' · '+P[pieces[i].p].colors.find(c=>c.id===pieces[i].c).name;
-    root.innerHTML=`<div class="racktop"><button data-exit hidden>Back to the rail</button><span>Six pieces</span><img src="img/word.svg" alt="Valor"><button data-bag>Bag</button></div>
-      <div class="rackview"><div class="barrod"></div><canvas aria-hidden="true"></canvas><div class="choices">${pieces.map((p,i)=>`<button aria-label="${esc(title(i))}"><img src="img/${P[p.p].colors.find(c=>c.id===p.c).photos[0]}.webp" alt=""></button>`).join('')}</div>
+    root.innerHTML=`<div class="racktop"><button data-exit hidden>Back to the rail</button><span>Six pieces</span><span class="rackhint">Hover or focus a piece to bring it forward</span></div>
+      <div class="rackview"><div class="barrod"></div><canvas aria-hidden="true"></canvas><div class="choices">${pieces.map((p,i)=>`<button aria-label="${esc(title(i))}"><img src="img/${P[p.p].colors.find(c=>c.id===p.c).photos[0]}.webp" alt=""><b>${esc(P[p.p].short||P[p.p].name)}</b><em>${money(P[p.p].price)}${P[p.p].big?'+':''}</em></button>`).join('')}</div>
       <div class="pricecard"></div></div>
       <div class="rackinfo"><small></small><h2></h2><div data-options></div><button class="btn" data-view>View piece</button></div>
       <div class="racknav"><button aria-label="Previous look"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button aria-label="Next look"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
@@ -36,7 +36,7 @@ window.Collection = (() => {
       $('[data-exit]').hidden=!open;$('.racktop span').hidden=open;$('[data-view]').hidden=open;
       const pc=pieces[idx],p=P[pc.p],color=p.colors.find(c=>c.id===pc.c);
       $('.rackinfo small').textContent=color.name+'   /   '+money(p.price)+(p.big?' and up':'');
-      $('.rackinfo h2').textContent=p.name;$('.racknav span').textContent=number(idx)+' / 06';
+      $('.rackinfo h2').textContent=p.name;$('.racknav span').textContent=number(idx)+' / 06';$('[data-view]').textContent=`Open the ${P[pc.p].short||P[pc.p].name} · ${money(p.price)}${p.big?' and up':''}`;
       $('.pricecard').textContent=money(p.price);
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===idx));
       $('[data-options]').replaceChildren();
@@ -55,7 +55,6 @@ window.Collection = (() => {
       b.onpointerenter=e=>{if(!open&&e.pointerType==='mouse'&&idx!==i)choose(i,false)};
       b.onfocus=()=>{if(!open)choose(i,false)};b.onclick=()=>choose(i,true);
     });
-    $('[data-bag]').onclick=()=>document.querySelector('#bagbtn').click();
     $('[data-view]').onclick=()=>{choose(idx,true);$('[data-exit]').focus({preventScroll:true})};
     $('[data-exit]').onclick=()=>{choose(idx,false);buttons[idx].focus({preventScroll:true})};
     $('.racknav button').onclick=()=>choose(idx-1,open);$('.racknav button:last-child').onclick=()=>choose(idx+1,open);
