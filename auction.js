@@ -41,8 +41,8 @@ window.Auction = (() => {
   const phase = id => { const L = lot(id); return !L ? 'passed' : L.status === 'open' && clockOut(id) ? 'ended' : L.status };
   function left(t) {
     const ms = t - Date.now(); if (ms <= 0) return 'The clock ran out';
-    const h = Math.floor(ms / 3600000);
-    if (h >= 36) { const d = Math.round(ms / DAY); return `Closes in ${d} day${d === 1 ? '' : 's'}` }
+    const h = Math.round(ms / 3600000);
+    if (h >= 36) { const d = Math.max(1, Math.round(ms / DAY)); return `Closes in ${d} day${d === 1 ? '' : 's'}` }
     if (h >= 1) return `Closes in ${h} hour${h === 1 ? '' : 's'}`;
     return `Closes in ${Math.max(1, Math.ceil(ms / 60000))} min`;
   }
