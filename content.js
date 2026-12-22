@@ -36,7 +36,52 @@ window.VALOR = {
       link: "ols/products/v-tech-essentials-",
       colors: [
         { id: "black", name: "Black", hex: "#2a2a2c", film: "winter-black", photos: ["vtech-black-1","vtech-black-2"] },
-        { id: "gray", name: "Gray", hex: "#c9cbcd", film: "winter-gray", photos: ["vtech-gray-1","vtech-gray-2"] } ] }
+        { id: "gray", name: "Gray", hex: "#c9cbcd", film: "winter-gray", photos: ["vtech-gray-1","vtech-gray-2"] } ] },
+
+    /* concept: true = new designs made for the demo. They are not on the real store yet and hide themselves when demo is false.
+       words = the buyer can type their own. pick / sizeWord rename "Color" and "Size". guide: false hides "Find my size". */
+    { id: "socks", name: "Renaissance Painting Crew Socks", short: "Socks", drop: true, concept: true, price: 18,
+      sizes: ["S/M","L/XL"], soldOut: [], pick: "Design", guide: false, words: { label: "Your words on the cuff", max: 10 },
+      about: "Wear a painting, the lion, stained glass or a gold cross. Put a name or a number on the cuff.",
+      colors: [
+        { id: "chapel", name: "The Painting", hex: "#c9b793", photos: ["../library/fits/34-painting-socks-sneakers","../library/film/socks-in-the-chapel"] },
+        { id: "lion", name: "Built Different", hex: "#16233f", photos: ["../library/fits/23-lion-square-tee"] },
+        { id: "window", name: "Stained Glass", hex: "#0c4a30", photos: ["../library/fits/10-stained-glass-hoodie"] },
+        { id: "cross", name: "Gold Cross", hex: "#e9e0cc", photos: ["../library/fits/14-cross-denim-jacket"] } ] },
+    { id: "case", name: "Stone Arch Phone Case", short: "Phone case", drop: true, concept: true, price: 44,
+      sizes: ["iPhone 18 Pro","iPhone 18 Pro Max","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max","Galaxy S26","Galaxy S26 Ultra","Another phone"], soldOut: [],
+      pick: "Design", sizeWord: "Phone", guide: false, words: { label: "Your words on the case", max: 10 },
+      about: "A carved stone arch, marble, the lion or stained glass on the back of your phone. Add a name or a number.",
+      colors: [
+        { id: "arch", name: "Stone Arch", hex: "#b9a383", photos: ["../library/fits/32-arch-phone-case-fit","../library/film/the-arch-phone"] },
+        { id: "lion", name: "Built Different", hex: "#16233f", photos: ["../library/fits/38-lion-bag-varsity"] },
+        { id: "window", name: "Stained Glass", hex: "#0c4a30", photos: ["../library/fits/39-stained-glass-shirt-case"] },
+        { id: "cherub", name: "Marble Cherub", hex: "#e4dfd4", photos: ["../library/fits/33-cherub-relief-backpack"] } ] },
+    { id: "joggers", name: "Valor Joggers", short: "Joggers", drop: true, concept: true, price: 64,
+      sizes: ["S","M","L","XL","2X","3X"], soldOut: [],
+      about: "Joggers made to go under the hoodie. Three straight colors and one wide leg.",
+      colors: [
+        { id: "sand", name: "Sandshell", hex: "#ecd3b4", photos: ["set-sand"] },
+        { id: "black", name: "Black", hex: "#1c1d21", photos: ["vtech-black-1"] },
+        { id: "navy", name: "Navy", hex: "#141d33", photos: ["set-navy"] },
+        { id: "wine", name: "Burgundy wide leg", hex: "#4b1626", photos: ["../library/fits/03-throne-tracksuit"] } ] },
+    { id: "window", name: "Stained Glass Pants", short: "Glass pants", drop: true, concept: true, price: 98, tall: true, ground: "#a89a86",
+      sizes: ["S","M","L","XL","2X","3X"], soldOut: [],
+      about: "Wide green pants with stained glass down each leg and VALOR at the hem.",
+      colors: [ { id: "green", name: "Green", hex: "#0c4a30", photos: ["../library/fits/18-church-window-pants","../library/fits/10-stained-glass-hoodie"] } ] },
+    { id: "tracks", name: "Valor Tracksuit", short: "Tracksuit", drop: true, concept: true, price: 136,
+      sizes: ["S","M","L","XL","2X","3X"], soldOut: [],
+      about: "Zip top and matching pants, one stripe from the shoulder to the shoe.",
+      colors: [
+        { id: "moss", name: "Moss and gold", hex: "#0f4a31", photos: ["../library/fits/24-moss-tracksuit"] },
+        { id: "navy", name: "Navy and maize", hex: "#10203f", photos: ["../library/fits/03-throne-tracksuit"] },
+        { id: "wine", name: "Burgundy and sand", hex: "#4b1626", photos: ["../library/fits/12-dove-varsity"] } ] },
+    { id: "puffer", name: "Lion Puffer", short: "Puffer", drop: true, concept: true, price: 248,
+      sizes: ["S","M","L","XL","2X","3X"], soldOut: [],
+      about: "A quilted puffer with a big collar and the lion on the chest.",
+      colors: [
+        { id: "cream", name: "Cream", hex: "#ede2cc", photos: ["../library/fits/02-marble-lion-puffer"] },
+        { id: "black", name: "Black", hex: "#1a1b20", photos: ["../library/film/the-puffer-breathes"] } ] }
   ],
 
   /* sample: true puts an "AI sample" tag on the film. Replace these with real work first. */
@@ -51,8 +96,8 @@ window.VALOR = {
   /* Six places on the pad. Places 1 and 4 are the tall ones.
      "product:color" shows clothes, "film:id" shows a film. */
   pads: {
-    all:     ["vtech:black","hoodie:navy","beanie:navy","film:runway","hoodie:sand","film:lion"],
-    clothes: ["vtech:black","hoodie:navy","beanie:navy","vtech:gray","hoodie:sand","set:navy"],
-    films:   ["film:runway","film:lion","film:field","vtech:gray","film:bell","film:potter"]
+    all:     ["vtech:black","hoodie:navy","film:lion","set:sand","beanie:navy","film:runway"],
+    clothes: ["hoodie:sand","beanie:navy","vtech:gray","set:navy","hoodie:navy","vtech:black"],
+    films:   ["film:runway","film:lion","film:field","film:bell","film:potter","vtech:gray"]
   }
 };

@@ -6,12 +6,14 @@ window.Studio = (() => {
   const nav = '<a href="#main">Store</a>';
   function access(el, open) {
     if (+sessionStorage.getItem(key)>Date.now()) return open();
-    el.innerHTML = `<section class="lock"><form><img width="52" src="img/lion-sand.svg" alt=""><h1>Owner access</h1><label>Dashboard password<input required type="password" autocomplete="current-password"></label><button class="btn sand">Unlock</button><p role="alert"></p>${nav}</form></section>`;
+    el.innerHTML = `<section class="lock"><form><img width="52" src="img/lion-sand.svg" alt=""><h1>Owner access</h1><label>Dashboard password<input required type="password" autocomplete="current-password"></label><button class="btn sand">Unlock</button><p role="alert"></p>${V.demo ? '<p class="fine">This demo unlocks with the password valor.</p>' : ''}${nav}</form></section>`;
     el.querySelector('form').onsubmit=async e=>{
       e.preventDefault();
       const field=el.querySelector('input');
       const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(field.value.replace(/’/g,"'")));
-      if(Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')!=='9615a98c8f39a7dce0de6f15222fc2c5d3bbebc758dcbbd49c6622bdfd2b883a'){
+      const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+      const demoOk=V.demo && field.value.trim().toLowerCase()==='valor';
+      if(hash!=='9615a98c8f39a7dce0de6f15222fc2c5d3bbebc758dcbbd49c6622bdfd2b883a' && !demoOk){
         el.querySelector('[role=alert]').textContent='Try that password again.'; field.select(); return;
       }
       sessionStorage.setItem(key,Date.now()+1800000); open();
@@ -23,7 +25,7 @@ window.Studio = (() => {
     const last=()=>{const c=Chat.last();return c?`Your last word at the show: “${c.x}”`:'Three seats, a camera, and a crowd that claps back.'};
     Console.mount(el,bye,{key:'home',label:'Rooms',head:`<a href="#main">Store</a>${V.demo?'<a href="#tour">Tour</a>':''}`,tiles:[
       {t:'The show',demo:1,line:'Take a seat. The clothes walk to you.',go:'Take your seat',href:'#show',img:F+'fashion-show.webp',film:F+'fashion-show.mp4',pos:'50% 22%',say:last},
-      {t:'The House',line:'Things for a house, made the Valor way. Turn them around.',go:'Step inside',href:'#house',img:'library/pieces/lion-speaker.webp',cut:1,say:'One of each. Not for sale.',cards:[['The basketball throne','ball-throne'],['The stone arcade','lion-arcade'],['The eclipse throne','eclipse-throne']].map(([t,id])=>({t,href:'#house/'+id,img:`library/pieces/${id}.webp`,cut:1}))},
+      {t:'The House',line:'One of each, on the floor. The high bid leads.',go:'Step inside',href:'#house',img:'library/pieces/lion-speaker.webp',cut:1,say:'Bid on it. Nothing is charged.',cards:[['The basketball throne','ball-throne'],['The stone arcade','lion-arcade'],['The eclipse throne','eclipse-throne']].map(([t,id])=>({t,href:'#house/'+id,img:`library/pieces/${id}.webp`,cut:1}))},
       {t:'The archive',line:'Every fit, film, picture and book, all in one place.',go:'Look through it',href:'#archive',img:A+'r07.webp',thumb:A+'r07.s.webp',pos:'50% 18%',say:'Forty fits, thirty pictures, fourteen films, five books.',cards:[['Films','films',F+'throne-room.webp'],['Books','books','library/books/air/1.webp'],['Pictures','art',A+'r05.s.webp']].map(([t,id,img])=>({t,href:'#archive/'+id,img}))},
       {t:'Backstage',demo:1,line:'Fifteen fits getting ready before the lights go down.',go:'Go backstage',href:'#backstage',img:'img/archive/8.jpg',pos:'50% 24%',say:'Walk the room. Every rack is open.'},
       {t:'Ghost gallery',demo:1,line:'The clothes hang in the air with nobody in them.',go:'Walk the hall',href:'#gallery',img:'img/archive/13.jpg',pos:'50% 24%',say:'Everything hanging here is in the store.'},
@@ -33,7 +35,7 @@ window.Studio = (() => {
       {t:'Film desk',demo:1,line:'Pick a day and see the price before you call.',go:'Book a film',href:'#film',img:F+'lion-in-the-square.webp',film:F+'lion-in-the-square.mp4',pos:'50% 40%',say:'Valor Media Group.'}
     ].filter(t=>V.demo||!t.demo)});
   }
-  const tabs=[['','Home'],['library','Library'],['sent','Sent'],['shop','Shop & cart'],['map','Site map']];
+  const tabs=[['','Home'],['library','Library'],['sent','Sent'],['shop','Shop & cart'],['auction','Auction'],['map','Site map']];
   const bar=at=>`<header class="rtop dbar"><a class="brand" href="#main" aria-label="Valor, back to the store"><img src="img/lion-sand.svg" alt="" width="34" height="44"></a><nav aria-label="Anthony’s desk">${tabs.map(([k,t])=>`<a href="#studio${k&&'/'+k}" ${k===at?'aria-current="page"':''}>${t}</a>`).join('')}<a href="owner.html">Inventory</a>${V.demo?'<a href="#hq">Orders</a>':''}</nav><button class="plain" type="button" data-lock>Lock</button></header>`;
   function desk(el,bye,arg=''){
     access(el,()=>{
@@ -42,6 +44,10 @@ window.Studio = (() => {
       const locks=()=>el.querySelectorAll('[data-lock]').forEach(b=>b.onclick=lock);
       if(view==='library'){Library.wall(el,bye,{desk:true,base:'#studio/library',at,head:bar('library')});return locks()}
       if(view==='sent'){Library.sent(el,bye,bar('sent'));el.addEventListener('click',e=>{if(e.target.closest('[data-lock]'))lock()});return}
+      if(view==='auction'){
+        el.innerHTML=`<div class="dark deskbar">${bar('auction')}</div><section class="studio"><div class="workspace"></div></section>`;
+        const stop=Auction.board(el.querySelector('.workspace'));bye(()=>stop?.());return locks();
+      }
       if(view==='shop'||view==='map'){
         el.innerHTML=`<div class="dark deskbar">${bar(view)}</div><section class="studio"><div class="workspace"></div></section>`;
         const box=el.querySelector('.workspace'),stop=view==='map'?graph(box,()=>{location.hash='studio/shop'}):shop(box);bye(()=>stop?.());return locks();
@@ -55,7 +61,8 @@ window.Studio = (() => {
         {t:'Shop & cart',line:'Change a price, the announcement or the bag.',go:'Edit the shop',href:'#studio/shop',img:'img/hoodie-sand-front.webp',pos:'50% 40%',say:'Changes show in this browser right away.'},
         {t:'Inventory',line:'Sizes, films and what plays on the pad.',go:'Open inventory',href:'owner.html',img:F+'market-day.webp',pos:'50% 40%',say:'Save the file there when you want to keep a change.'},
         {t:'Site map',line:'Every page, piece and film, and how they connect.',go:'Open the map',href:'#studio/map',img:A+'r23.webp',thumb:A+'r23.s.webp',pos:'50% 40%',say:'Drag a point and its neighbors follow.'},
-        {t:'The House',line:'The one-of-ones, in 3D.',go:'Step inside',href:'#house',img:'library/pieces/ball-throne.webp',cut:1,say:'One of each. Not for sale.'}
+        {t:'Auction',line:'Open, hold, or sell the one-of-ones.',go:'Run the floor',href:'#studio/auction',img:'library/pieces/ball-throne.webp',cut:1,say:()=>{const s=Auction.summary();return s.waiting?`${s.waiting} waiting on a decision.`:`${s.open} open. High bid ${money(s.high)}.`}},
+        {t:'The House',line:'The one-of-ones, in 3D.',go:'Step inside',href:'#house',img:'library/pieces/lion-arcade.webp',cut:1,say:'One of each. The high bid leads.'}
       ].filter(t=>V.demo||!t.demo)});locks();
     })
   }
@@ -117,7 +124,7 @@ window.Studio = (() => {
     }
     for(const shelf of Library.shelves){
       const id='shelf:'+shelf.id;add(id,shelf.t,6,shelf.list.length+' things. '+shelf.line,'#studio/library/'+shelf.id,shelf.list[0].thumb);link('library/',id);
-      if(!shelf.desk)link('archive',id);if(shelf.id==='pieces')for(const x of shelf.list){add(x.code,x.t,6,'1 of 1. Not for sale.',x.flat?'#studio/library/pieces':'#house/'+x.id,x.thumb);link(id,x.code);if(!x.flat)link('house',x.code)}
+      if(!shelf.desk)link('archive',id);if(shelf.id==='pieces')for(const x of shelf.list){add(x.code,x.t,6,'1 of 1. Open for bids.',x.flat?'#studio/library/pieces':'#house/'+x.id,x.thumb);link(id,x.code);if(!x.flat)link('house',x.code)}
       if(shelf.id==='films'||shelf.list[0].book)for(const x of shelf.list){add(x.code,x.t,6,x.book?x.sub+'. '+x.n+' pages.':'AI sample film.','#studio/library/'+shelf.id,x.thumb);link(id,x.code)}
     }
     Fittings.forEach((l,i)=>{

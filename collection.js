@@ -8,7 +8,7 @@ window.Collection = (() => {
     }));
     return loads.get(file);
   }
-  async function engine(){for(const file of ['three','art','show'])await load(file)}
+  async function engine(){for(const file of ['three','feel','art','show'])await load(file)}
   /* the prints as textures. The lion is an SVG and WebGL refuses those, so everything goes through a canvas first. */
   async function prints(){
     const T=THREE;

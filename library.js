@@ -98,10 +98,10 @@ window.Library = (() => {
   const page = (b, i) => `${L}books/${b.id}/${i}.webp`;
   const shelves = [
     { id: 'fits', t: 'Fits', list: fits, line: 'Forty head-to-toe outfits, standing in line.' }, { id: 'looks', t: 'Street looks', list: looks, line: 'Twenty-four people, twenty-four places.' }, { id: 'art', t: 'Pictures', list: art, line: 'Paintings, lions, thrones and one king with a controller.' },
-    { id: 'films', t: 'Films', list: films, line: 'Fourteen short films, with sound.' }, { id: 'books', t: 'Books', list: books.filter(b => b.who === 'all'), line: 'Lookbooks and blueprints. Open one and turn the pages.' }, { id: 'pieces', t: 'One of ones', list: pieces, line: 'Things for a house, made the Valor way. One of each. Not for sale.' },
+    { id: 'films', t: 'Films', list: films, line: 'Fourteen short films, with sound.' }, { id: 'books', t: 'Books', list: books.filter(b => b.who === 'all'), line: 'Lookbooks and blueprints. Open one and turn the pages.' }, { id: 'pieces', t: 'One of ones', list: pieces, line: 'Things for a house, made the Valor way. The ones in the House are open for bids.' },
     { id: 'plans', t: 'Plans', list: books.filter(b => b.who === 'desk'), line: 'The working books behind the brand.', desk: true }, { id: 'resale', t: 'Resale books', list: books.filter(b => b.who === 'resale'), line: 'The CART books. These stay behind your password.', desk: true }];
   const by = new Map(shelves.flatMap(s => s.list.map(x => { x.shelf = s; return [x.code, x] }))), get = c => by.get(c), hidden = x => !!x.shelf.desk;
-  const note = x => x.piece ? '1 of 1. Not for sale.' : x.book ? `${x.sub}. ${x.n} pages.` : x.film ? 'AI sample film' : 'Concept, not for sale';
+  const note = x => x.piece ? (x.flat ? '1 of 1.' : '1 of 1. Open for bids.') : x.book ? `${x.sub}. ${x.n} pages.` : x.film ? 'AI sample film' : 'Concept, not for sale';
 
   /* ================= the viewer: one thing, the whole screen ================= */
   const dlg = document.createElement('dialog'); dlg.className = 'viewer dark'; dlg.setAttribute('aria-label', 'Viewer');

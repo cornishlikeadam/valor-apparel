@@ -20,6 +20,7 @@
 .atlas img{height:185px;width:100%;object-fit:contain;background:#dadee6;margin:12px 0}
 .studio h2,.behind h2{font-size:2.35rem;overflow-wrap:anywhere}.studio p{margin:10px 0}
 .editgrid{grid-template-columns:1fr 1fr;margin-top:24px}.editgrid fieldset{min-width:0;display:flex;gap:14px}.editgrid article{padding:16px 0;border-block:1px solid #bdc6d4}
+.lots{display:grid}.lot{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #bdc6d4}.lot img{width:88px;height:88px;object-fit:contain;background:#0c1528}.lot h2{font-size:1.35rem;margin:0}.lot label{display:block;margin-top:8px;font-size:.9rem}.lot input{width:8rem;margin-top:4px}.lot .reach{margin:0;justify-content:end}
 .workspace>h1{margin-top:24px}
 .worlds{overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:4vh 6vw 7vh;gap:32px;background:linear-gradient(130deg,#070b19 18%,var(--tone) 150%)}
 .worlds:before,.waves{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -46,7 +47,7 @@
 .behind dialog[open]{position:fixed;inset:0;margin:auto;display:flex;align-items:center;gap:18px;background:#101829;color:white;max-width:94vw;max-height:94dvh;padding:14px;border:0;width:min(600px,94vw)}
 .behind dialog img{max-width:50%;height:82dvh;object-fit:contain}.behind dialog p{margin-block:18px}.behind dialog::backdrop{background:#020510db}
 @media(max-width:760px){
-.atlas,.editgrid{grid-template-columns:minmax(0,1fr)}.atlas canvas{height:48svh}.atlas .side{height:auto}.studio .tools select{margin:0}.studio nav{gap:6px}.studio nav>*{font-size:.9rem}.studio button,.studio nav a{padding:8px}
+.atlas,.editgrid{grid-template-columns:minmax(0,1fr)}.atlas canvas{height:48svh}.atlas .side{height:auto}.studio .tools select{margin:0}.studio nav{gap:6px}.studio nav>*{font-size:.9rem}.studio button,.studio nav a{padding:8px}.lot{grid-template-columns:72px minmax(0,1fr)}.lot .reach{grid-column:1 / -1;justify-content:start}
 .worlds:before{background-size:auto,auto,80% auto;background-position:center,center,right center}.worldcopy{text-shadow:0 2px 9px #040917}.worldrow{gap:14px;font-size:.88rem}
 .behind header{font-size:.7rem;letter-spacing:.04em}.behind header strong{display:none}.guide p{display:none}.behind .guide{bottom:2vh;gap:10px}.guide h1{font-size:1.8rem}.stick{width:74px;height:74px}.behind h2{font-size:1.65rem}.behind dialog[open]{gap:10px;padding:8px}.behind dialog img{max-width:48%}
 }

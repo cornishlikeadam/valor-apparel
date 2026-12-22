@@ -2,18 +2,26 @@
 const V = structuredClone(window.VALOR);
 /* owner.html previews unsaved changes here. A draft made from an older content.js is ignored. */
 try { const d = JSON.parse(localStorage.getItem('valor-draft')); if (d && d.base === JSON.stringify(window.VALOR)) Object.assign(V, d.v) } catch {}
+/* new designs only exist in the demo */
+if (!V.demo) V.products = V.products.filter(p => !p.concept);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const P = Object.fromEntries(V.products.map(p => [p.id, p])), F = Object.fromEntries(V.films.map(f => [f.id, f]));
 const money = n => '$' + n, priceOf = (p, size) => p.big && /^[23]X/.test(size || '') ? p.big : p.price;
-const text = body => { location.href = `sms:${V.textTo}?&body=${encodeURIComponent(body)}` };
+/* on the demo a text shows itself instead of opening the phone, so nobody texts the real number by accident */
+const text = body => {
+  if (!V.demo) { location.href = `sms:${V.textTo}?&body=${encodeURIComponent(body)}`; return }
+  const d = document.createElement('dialog'); d.className = 'pop textpop'; d.setAttribute('aria-label', 'Your text');
+  d.innerHTML = `<h2>Your text</h2><p class="bubble"></p><p class="fine">On the real site this opens in your messages, ready to send to ${esc(V.phone)}. The demo keeps it here.</p><button type="button" class="btn">Done</button>`;
+  $('.bubble', d).textContent = body; document.body.append(d); const s = Fluid.sheet(d); $('.btn', d).onclick = () => s.close(); d.addEventListener('close', () => d.remove()); s.open();
+};
 const say = t => { $('#say').textContent = t };
 
 /* small facts */
 $$('[data-phone]').forEach(e => e.textContent = V.phone);
-$('#call').href = 'tel:' + V.textTo; $('#ig').href = V.instagram;
+$('#call').href = 'tel:' + V.textTo; if (V.demo) $('#call').onclick = e => { e.preventDefault(); say(`The demo does not call. The number is ${V.phone}.`); $('#call').textContent = 'Demo: no call placed' }; $('#ig').href = V.instagram;
 if (V.notice) { $('#notice').textContent = V.notice; $('#notice').hidden = false }
 $('#previewline').hidden = !V.preview;
 
@@ -25,9 +33,10 @@ function totals() {
   const off = bag.filter(i => i.p === 'hoodie').reduce((n, i) => n + i.q, 0) >= 2 ? V.twoHoodies.off : 0;
   return { sub, off, total: sub - off };
 }
-const label = i => { const p = P[i.p], c = p.colors.find(c => c.id === i.c); return [c.name, i.s && 'size ' + i.s].filter(Boolean).join(', ') };
+const label = i => { const p = P[i.p], c = p.colors.find(c => c.id === i.c); return [c.name, i.s && (p.sizeWord ? 'for ' + i.s : 'size ' + i.s), i.w && `“${i.w}”`].filter(Boolean).join(', ') };
 function saveBag() { store.set('valor-bag', bag); $('#bagn').textContent = count(); $('#bagbtn').setAttribute('aria-label', `Bag, ${count()} ${count() === 1 ? 'item' : 'items'}`); drawBag() }
-function add(p, c, s) { const hit = bag.find(i => i.p === p && i.c === c && i.s === s); hit ? hit.q++ : bag.push({ p, c, s, q: 1 }); saveBag() }
+/* w: the buyer's own words, for pieces that take them */
+function add(p, c, s, w = '') { const hit = bag.find(i => i.p === p && i.c === c && i.s === s && (i.w || '') === w); hit ? hit.q++ : bag.push({ p, c, s, q: 1, ...(w ? { w } : {}) }); saveBag() }
 function drawBag() {
   const box = $('#baglist');
   if (!bag.length) { box.innerHTML = '<p>Nothing in here yet. Pick a color and a size on any panel to add it.</p>'; return }
@@ -54,28 +63,30 @@ let uid = 0;
 /* what buyers say about the fit, right where the size is picked */
 function fitLine(id) { const L = (window.Demo?.reviews() || []).filter(r => r.p === id && r.size); if (L.length < 3) return ''; const k = L.filter(r => !r.fit).length; return `<span>${k} of ${L.length} ${V.demo ? 'sample ' : ''}buyers say true to size</span>` }
 function buyForm(host, id, color, opt = {}) {
-  let p = P[id], n = 'f' + uid++, size = '', beanie = false;
+  let p = P[id], n = 'f' + uid++, size = '', beanie = false, own = opt.words || '';
   color = color || p.colors[0].id;
   const draw = () => {
     const real = beanie ? P.set : p, closed = real.drop && !V.dropOpen;
     host.innerHTML = `<form class="form" novalidate><p>${esc(real.about)}</p>
-    ${p.colors.length > 1 ? `<fieldset><legend>Color</legend><div class="opts">${p.colors.map(c => `<label class="sw"><input type="radio" name="${n}c" value="${c.id}" ${c.id === color ? 'checked' : ''}><i style="--c:${c.hex}"></i>${esc(c.name)}</label>`).join('')}</div></fieldset>` : ''}
-    ${real.sizes.length ? `<fieldset><legend>Size</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div><div class="fitrow"><button class="link" type="button" data-fit>Find my size</button>${fitLine(real.id)}</div></fieldset>` : ''}
+    ${p.colors.length > 1 ? `<fieldset><legend>${esc(p.pick || 'Color')}</legend><div class="opts">${p.colors.map(c => `<label class="sw"><input type="radio" name="${n}c" value="${c.id}" ${c.id === color ? 'checked' : ''}><i style="--c:${c.hex}"></i>${esc(c.name)}</label>`).join('')}</div></fieldset>` : ''}
+    ${real.words ? `<label class="own"><span>${esc(real.words.label)}</span><input type="text" name="${n}w" maxlength="${real.words.max}" value="${esc(own)}" placeholder="A name or a number" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>` : ''}
+    ${real.sizes.length ? `<fieldset><legend>${esc(real.sizeWord || 'Size')}</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div>${real.guide === false ? '' : `<div class="fitrow"><button class="link" type="button" data-fit>Find my size</button>${fitLine(real.id)}</div>`}</fieldset>` : ''}
     ${opt.beanie && P.set ? `<fieldset><legend>Add the beanie</legend><div class="opts"><label><input type="radio" name="${n}b" value="" ${beanie ? '' : 'checked'}>Hoodie only</label><label><input type="radio" name="${n}b" value="1" ${beanie ? 'checked' : ''}>With beanie</label></div></fieldset>` : ''}
-    <p class="price">${money(priceOf(real, size))}${real.drop ? `<small>${closed ? 'This preorder is closed.' : 'Preorder. Made to order.'}</small>` : ''}</p>
+    <p class="price">${money(priceOf(real, size))}${real.drop ? `<small>${closed ? 'This preorder is closed.' : real.concept ? 'New design. Preorder, made to order.' : 'Preorder. Made to order.'}</small>` : ''}</p>
     <p class="err" role="alert"></p><button class="btn" type="submit">${closed ? 'Text me when it opens' : 'Add to bag'}</button><p class="added" role="status" hidden></p></form>`;
   };
+  host.addEventListener('input', e => { if (e.target.name !== n + 'w') return; own = e.target.value.trim(); opt.onChange?.({ color, beanie, words: own, size, changed: 'w' }) });
   host.addEventListener('change', e => {
-    const k = e.target.name.slice(-1), v = e.target.value;
+    const k = e.target.name.slice(-1), v = e.target.value; if (k === 'w') return;
     if (k === 'c') color = v; if (k === 's') size = v; if (k === 'b') beanie = !!v;
     if (beanie && P.set.soldOut.includes(size) || !beanie && p.soldOut.includes(size)) size = '';
-    draw(); $(`[name="${e.target.name}"]:checked`, host)?.focus(); opt.onChange?.({ color, beanie, changed: k });
+    draw(); $(`[name="${e.target.name}"]:checked`, host)?.focus(); opt.onChange?.({ color, beanie, words: own, size, changed: k });
   });
   host.addEventListener('submit', e => {
     e.preventDefault(); const real = beanie ? P.set : p, c = p.colors.find(c => c.id === color);
     if (real.drop && !V.dropOpen) return text(`Hi Valor, please text me when the ${real.name} in ${c.name} opens again.`);
-    if (real.sizes.length && !size) { $('.err', host).textContent = 'Pick a size first.'; $(`[name="${n}s"]:not(:disabled)`, host)?.focus(); return }
-    add(real.id, color, size); $('.err', host).textContent = '';
+    if (real.sizes.length && !size) { $('.err', host).textContent = real.sizeWord ? `Pick your ${real.sizeWord.toLowerCase()} first.` : 'Pick a size first.'; $(`[name="${n}s"]:not(:disabled)`, host)?.focus(); return }
+    add(real.id, color, size, real.words ? own : ''); $('.err', host).textContent = '';
     const a = $('.added', host); a.hidden = false; a.innerHTML = `Added. ${count()} in your bag.${V.demo ? ' <a href="#checkout">Check out</a>' : ''}`;
   });
   draw();
@@ -92,7 +103,7 @@ function item(id) {
   const [a, b] = id.split(':');
   if (a === 'film') { const f = F[b]; return { id, film: f, title: f.title, file: f.file, tall: f.shape === 'tall', ground: f.ground, sample: f.sample } }
   const p = P[a], c = p.colors.find(c => c.id === b);
-  return { id, p, c, title: p.name, short: p.short, price: p.big ? `From ${money(p.price)}` : money(p.price), file: c.film, photo: c.photos[0], tall: a === 'vtech', ground: a === 'vtech' ? '#dcdfe6' : a === 'beanie' ? '#141a27' : a === 'set' ? '#f4f0ef' : '#e8eaec' };
+  return { id, p, c, title: p.name, short: p.short, price: p.big ? `From ${money(p.price)}` : money(p.price), file: c.film, photo: c.photos[0], tall: a === 'vtech' || !!p.tall, ground: p.ground || (a === 'vtech' ? '#dcdfe6' : a === 'beanie' ? '#141a27' : a === 'set' ? '#f4f0ef' : '#e8eaec') };
 }
 const GRIP = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5v15M1.5 9h15M6.8 3.7 9 1.5l2.2 2.2M6.8 14.3 9 16.5l2.2-2.2M3.7 6.8 1.5 9l2.2 2.2M14.3 6.8 16.5 9l-2.2 2.2"/></svg>';
 const view = (file, photo, alt) => file ? `<video class="view" src="film/${esc(file)}.mp4" poster="film/${esc(file)}.webp" muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>` : `<img class="view" src="img/${esc(photo)}.webp" alt="${esc(alt)}">`;
