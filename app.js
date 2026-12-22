@@ -192,5 +192,5 @@ $('#news').addEventListener('submit', e => { e.preventDefault(); const m = $('#m
 saveBag();
 
 /* what rooms.js needs from the store */
-window.Shop = { V, P, F, add, totals, label, priceOf, money, text, esc, buyForm, bag: () => bag, clear() { bag = []; saveBag() } };
+window.Shop = { V, P, F, add, totals, label, priceOf, money, text, esc, buyForm, bag: () => bag, saveBag, clear() { bag = []; saveBag() } };
 })();

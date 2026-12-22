@@ -10,6 +10,7 @@
 <link rel="icon" href="img/lion.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <div class="home">
@@ -66,7 +67,7 @@
   </section>
 
   <section class="next demo-only" id="next" aria-label="Vote on the next color" hidden></section>
-  <nav class="more demo-only" aria-label="More from Valor" hidden><a href="#team">Teams</a><a href="#pride">The Pride</a><a href="#tag">Is it real?</a></nav>
+  <nav class="more demo-only" aria-label="More from Valor" hidden><a href="#worlds">Environments</a><a href="#team">Teams</a><a href="#pride">The Pride</a><a href="#tag">Is it real?</a></nav>
 
   <section class="media" id="media">
     <div class="mhead">
@@ -112,7 +113,7 @@
   </section>
 </main>
 
-<footer class="home"><img src="img/lion-sand.svg" alt="" width="40" height="52"><p>© 2026 Valor Apparel Co. and Valor Media Group</p><p id="previewline" hidden>This is a demo. The live store is <a href="https://thevalorapparel.com/">thevalorapparel.com</a>.</p></footer>
+<footer class="home"><a class="worldlink demo-only" hidden href="#worlds">Explore environments ↗</a><img src="img/lion-sand.svg" alt="" width="40" height="52"><p>© 2026 Valor Apparel Co. and Valor Media Group</p><p id="previewline" hidden>This is a demo. The live store is <a href="https://thevalorapparel.com/">thevalorapparel.com</a>.</p><a href="#studio" class="tee" aria-label="Anthony’s dashboard" title="Anthony’s dashboard"><svg width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M14 4Q20 12 26 4L38 10 34 19 29 17V36H11V17L6 19 2 10Z"/><path fill="#13213c" d="M15 16h3l2 6 2-6h3l-5 10Z"/></svg></a></footer>
 
 <div id="rooms" hidden></div>
 
@@ -126,6 +127,9 @@
 <script src="qr.js"></script>
 <script src="demo.js"></script>
 <script src="app.js"></script>
+<script src="looks.js"></script>
+<script src="studio.js"></script>
+<script src="backstage.js"></script>
 <script src="rooms.js"></script>
 </body>
 </html>

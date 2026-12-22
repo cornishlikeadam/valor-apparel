@@ -61,10 +61,28 @@ window.ValorShow = (() => {
     const show = (k, on) => lk[k]?.forEach(m => m.visible = on), use = (k, m) => lk[k].forEach(x => { x.material = m });
     show('jacket', set); show('pullover', !set); show('beanie', !!look.beanie); show('hair', !look.beanie);
     const ink = look.ink ?? (set ? (col.getHSL({}).l > .4 ? 0x16181d : 0xffffff) : INK(look.hex));
-    if (set) { const lion = art.lion; use('jacket', cloth(col, { a: lion, ra: new T.Vector4(.095, a.sh.y - .13, .085, .1), ink, sheen: .25 })); use('pants', cloth(col, { a: lion, ra: new T.Vector4(.14, a.hip.y - .16, .06, .07), ink, sheen: .25 })) }
+    if (set) { const lion = art.lion; use('jacket', cloth(col, { a: lion, ra: new T.Vector4(.095, a.sh.y - .13, .085, .1), ink, sheen: .25 })); use('pants', cloth(new T.Color(look.pants || look.hex), { a: lion, ra: new T.Vector4(.14, a.hip.y - .16, .06, .07), ink, sheen: .25 })) }
     else { const hem = a.hip.y - .035; use('pullover', cloth(col, { a: art.crest, ra: new T.Vector4(.09, a.sh.y - .135, .105, .12), b: look.back ? words(look.back) : art.back, rb: new T.Vector4(0, a.sh.y - .235, .31, look.back ? .14 : .137), back: true, ink, rib0: hem - .075, rib1: hem + .002, pocket: [hem + .035, hem + .235, .165] }));
       use('pants', cloth(new T.Color(look.pants || 0x1b1d22), { sheen: .3 })) }
     if (look.beanie) use('beanie', cloth(new T.Color(look.cap || 0x16233f), { b: art.cap, rb: new T.Vector4(0, a.head.y + .135, .1, .045), ink: SAND, knit: 1, sheen: .6 }));
+    if (look.print) {
+      const fabric = lk[set ? 'jacket' : 'pullover'][0].material;
+      const original = fabric.onBeforeCompile;
+      fabric.customProgramCacheKey = () => 'archive-print';
+      fabric.onBeforeCompile = shader => {
+        original(shader);
+        shader.uniforms.printMap = { value: look.print };
+        shader.uniforms.cut = { value: new T.Vector4(a.sh.y-.22, 1-look.y, look.reverse ? -1 : 1, look.style==='glass'?1:0) };
+        shader.fragmentShader = 'uniform sampler2D printMap; uniform vec4 cut;\n' + shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+          vec2 design = vec2(vR.x*cut.z,(vR.y-cut.x));
+          vec2 uvPrint=design*vec2(1.8,.56)+vec2(.5,cut.y);
+          float fade=1.-smoothstep(.15,.205,max(abs(design.x),abs(design.y)*.84));
+          uvPrint.x=mix(uvPrint.x,.5+.72*sin(design.x*3.9)*.5,cut.w);
+          float mask=mix(fade*step(.01,vF*cut.z),1.,cut.w);
+          diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(printMap,clamp(uvPrint,.01,.99)).rgb,mask);
+          #include <roughnessmap_fragment>`);
+      };
+    }
     const mix = new T.AnimationMixer(root), walk = mix.clipAction(P.clips.walk), idle = mix.clipAction(P.clips.idle); walk.play(); idle.play(); idle.weight = 0; walk.time = Math.random();
     return { root, mix, walk, idle, speed: P.speed, pass: P.pass, h: a.head.y };
   }

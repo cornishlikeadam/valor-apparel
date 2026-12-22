@@ -1,0 +1,53 @@
+.tee,.worldlink{color:var(--sand);display:inline-flex;align-items:center;min-height:48px}
+.tee{padding:6px;margin-left:auto}.tee:hover{color:white;transform:rotate(-8deg)}
+.lock,.worlds,.behind{color:white;background:#0b1323;min-height:100svh;position:relative;isolation:isolate}
+.lock{display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#253b5d,#090e19)}
+.lock form,.editgrid form{display:grid;gap:18px;width:min(100%,400px)}
+.lock input,.studio input,.studio select{display:block;width:100%;padding:10px;background:white;color:var(--navy);border:1px solid #99a3b5}
+.lock h1,.studio h1{font-size:clamp(2rem,4vw,4rem)}
+.studio{max-width:1600px;margin:auto;padding:0 var(--edge) 40px}
+.studio header,.studio nav,.tools,.behind header,.worlds header,.guide,.walkkeys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.studio header,.behind header,.guide{justify-content:space-between}
+.studio header,.studio nav,.tools{padding:16px 0;border-bottom:1px solid #bdc6d4}
+.studio button,.studio nav a,.behind button{padding:10px 16px;border:1px solid #a0acbf;background:transparent;color:inherit;text-decoration:none}
+.studio button:hover,.studio button[aria-pressed=true],.studio button.btn,.studio nav a:hover{background:var(--navy);color:white}
+.studio .tools select{width:min(100%,245px);margin-left:auto}
+.atlas,.editgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,26%);gap:20px}
+.atlas canvas,.atlas aside{height:max(490px,calc(100svh - 280px))}
+.atlas canvas{width:100%;background:radial-gradient(ellipse at center,#192e4b,#081225);touch-action:none;cursor:grab}
+.atlas canvas:active{cursor:grabbing}.atlas aside{overflow:auto;padding:14px 8px}
+.atlas aside button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ccd3dd}
+.atlas img{height:185px;width:100%;object-fit:contain;background:#dadee6;margin:12px 0}
+.studio h2,.behind h2{font-size:2.35rem;overflow-wrap:anywhere}.studio p{margin:10px 0}
+.editgrid{grid-template-columns:1fr 1fr;margin-top:24px}.editgrid fieldset{min-width:0;display:flex;gap:14px}.editgrid article{padding:16px 0;border-block:1px solid #bdc6d4}
+.workspace>h1{margin-top:24px}
+.worlds{overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:4vh 6vw 7vh;gap:32px;background:linear-gradient(130deg,#070b19 18%,var(--tone) 150%)}
+.worlds:before,.waves{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.worlds:before{background:linear-gradient(90deg,#060c1f 0%,transparent 80%),linear-gradient(0deg,#020816 0%,transparent 43%),var(--portrait) 85% 48% / 43% auto no-repeat;mask-image:linear-gradient(to right,transparent 32%,black 66%)}
+.waves{background:repeating-radial-gradient(ellipse 68% 52% at 32% 0%,transparent 0 11px,#c7dcff44 12px,transparent 13px);transform:rotate(-14deg) scale(1.55);mask-image:linear-gradient(0deg,transparent 27%,black 42%,transparent 65%)}
+.worlds header,.behind header,.behind small,.worlds small,.atlas small{font-weight:600;letter-spacing:.13em;font-size:.82rem;text-transform:uppercase}
+.worlds header a{margin-left:auto}.worldcopy h1{font:400 clamp(3rem,8vw,8rem)/1.1 Barlow,sans-serif;text-transform:none;letter-spacing:-.05em}
+.worldcopy p{margin:12px 0 24px}.worldcopy .btn{border-radius:40px;background:white;color:#081323;border:none;padding-inline:36px}
+.worldrow{display:flex;gap:1.25rem}.worldrow button{width:min(24vw,160px);background:none;color:white;border:none;padding:0;text-align:left}
+.worldrow img{border-radius:15px;width:100%;aspect-ratio:1.4;object-fit:cover;object-position:50% 46%;margin-bottom:8px;transition:transform .25s}
+.worldrow [aria-pressed=true] img{outline:2px solid white;outline-offset:4px;transform:translateY(-8px);box-shadow:0 5px 30px var(--tone)}
+.behind{height:100dvh;overflow:hidden;min-height:400px}
+.behind canvas,.behind:after{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:-2}
+.behind:after{content:"";background:linear-gradient(#060b19bf,transparent 18% 65%,#080d1dee);pointer-events:none;z-index:-1}
+.behind header{padding:20px 4vw}
+.behind .guide{position:absolute;inset:auto 4vw 4vh 4vw;pointer-events:none}
+.guide h1{font-size:clamp(2rem,4.5vw,5rem);text-shadow:0 2px 12px #091226}
+.guide small{color:#ffdfb8}.guide p{font-size:.95rem}.walkkeys{pointer-events:auto;gap:6px}
+.behind button{background:#091123bb;border-radius:99px;min-width:48px;border-color:#ffffff88}
+.behind [data-art],.behind button:hover{background:var(--sand);color:#11192c}
+.behind .loading{position:absolute;top:34%;left:50%;transform:translateX(-50%);background:#091226;padding:18px}
+.stick{touch-action:none;position:absolute;bottom:26%;left:4vw;width:86px;height:86px;display:grid;place-items:center;border-radius:50%;background:#10162b66;border:1px solid #ffffff88;cursor:move}
+.stick i{background:#fff9;width:32px;height:32px;border-radius:50%;pointer-events:none}
+.behind dialog[open]{position:fixed;inset:0;margin:auto;display:flex;align-items:center;gap:18px;background:#101829;color:white;max-width:94vw;max-height:94dvh;padding:14px;border:0;width:min(600px,94vw)}
+.behind dialog img{max-width:50%;height:82dvh;object-fit:contain}.behind dialog p{margin-block:18px}.behind dialog::backdrop{background:#020510db}
+@media(max-width:760px){
+.atlas,.editgrid{grid-template-columns:minmax(0,1fr)}.atlas canvas{height:48svh}.atlas aside{height:auto}.studio .tools select{margin:0}.studio nav{gap:6px}.studio nav>*{font-size:.9rem}.studio button,.studio nav a{padding:8px}
+.worlds:before{background-size:auto,auto,80% auto;background-position:center,center,right center}.worldcopy{text-shadow:0 2px 9px #040917}.worldrow{gap:14px;font-size:.88rem}
+.behind header{font-size:.7rem;letter-spacing:.04em}.behind header strong{display:none}.guide p{display:none}.behind .guide{bottom:2vh;gap:10px}.guide h1{font-size:1.8rem}.stick{width:74px;height:74px}.behind h2{font-size:1.65rem}.behind dialog[open]{gap:10px;padding:8px}.behind dialog img{max-width:48%}
+}
+@media(prefers-reduced-motion:reduce){.worldrow img{transition:none}}

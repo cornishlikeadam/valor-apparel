@@ -16,8 +16,8 @@ input[type=number],input[type=text],select{min-height:46px;padding:.5rem .7rem;b
 @media(max-width:640px){.r{grid-template-columns:1fr}.places{grid-template-columns:1fr 1fr}main{padding-bottom:13rem}}
 </style>
 </head>
-<body>
-<header class="top"><a class="brand" href="index.html" aria-label="Back to the site"><img src="img/lion.svg" alt=""><img class="word" src="img/word.svg" alt=""></a><nav aria-label="Main"><a href="index.html">See the site</a></nav></header>
+<body><script>if(sessionStorage.getItem('valor-until') <= Date.now()) location.replace('index.html#studio')</script>
+<header class="top"><a class="brand" href="index.html" aria-label="Back to the site"><img src="img/lion.svg" alt=""><img class="word" src="img/word.svg" alt=""></a><nav aria-label="Main"><a href="index.html#studio">Dashboard</a><a href="index.html">See the site</a></nav></header>
 <main>
   <div><h1>Owner desk</h1><p>Change prices, sizes, films and the pad here. The site in this browser updates right away. Visitors see it after you save the content file and upload it.</p></div>
   <section><h2>The shop door</h2>
@@ -34,7 +34,10 @@ input[type=number],input[type=text],select{min-height:46px;padding:.5rem .7rem;b
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V=structuredClone(window.VALOR);const base=JSON.stringify(window.VALOR);try{const d=JSON.parse(localStorage.getItem('valor-draft'));if(d&&d.base===base)Object.assign(V,d.v)}catch{}
 let bad=false;
-function keep(){$('#perr').textContent='';const s=new Set(V.pads.all);bad=s.size<V.pads.all.length;if(bad){$('#perr').textContent='The same thing is on the pad twice. Pick six different ones.';$('#msg').textContent='Fix the pad to keep this change.';return}
+function keep(){
+ const hoodie=V.products.find(p=>p.id==='hoodie');
+ V.twoHoodies.off=Math.min(V.twoHoodies.off,2*Math.min(hoodie.price,hoodie.big||hoodie.price));
+ $('#perr').textContent='';const s=new Set(V.pads.all);bad=s.size<V.pads.all.length;if(bad){$('#perr').textContent='The same thing is on the pad twice. Pick six different ones.';$('#msg').textContent='Fix the pad to keep this change.';return}
  try{localStorage.setItem('valor-draft',JSON.stringify({base,v:V}));localStorage.removeItem('valor-pad');$('#msg').textContent='Changed in this browser. Not saved to the file yet.'}catch{$('#msg').textContent='This browser blocked the preview. You can still save the file.'}}
 function draw(){
  $('#drop').checked=V.dropOpen;$('#demo').checked=V.demo;$('#notice').value=V.notice;
