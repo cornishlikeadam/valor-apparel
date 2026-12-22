@@ -6,7 +6,7 @@ window.Backstage = async (el,bye)=>{
     <div class="loading" role="status">Opening wardrobe…</div>
     <div class="guide"><div><small></small><h1></h1><p>Drag to look · WASD to walk</p></div>
     <div class="walkkeys"><button data-step="-1" aria-label="Previous outfit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-art>Original fit</button><button data-step="1" aria-label="Next outfit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    <div class="stick" aria-label="Drag to walk"><i></i></div>
+    <div class="stick" aria-hidden="true"><i></i></div>
     <dialog><img alt=""><div><small>ARCHIVE CONCEPT</small><h2></h2><p></p><button>Close</button></div></dialog></section>`;
   const NEXT=$('[data-step="1"]').innerHTML;
   const cv=$('canvas'), status=$('.loading'), dialog=$('dialog'),stick=$('.stick');

@@ -39,3 +39,5 @@
 .dark .seg .thumb{background:var(--maize)}.dark .seg [aria-pressed=true]{color:var(--blue)}.dark .clapb i{background:rgb(255 203 5/.5)}
 @media(max-width:760px){.chead [data-clock],.chead [data-sound]{display:none}.galroom .gdots{display:none}.chat ol{max-height:5.4rem}.tray2 p{white-space:normal}.tray2 p b{overflow:visible}}
 .hctl .varrow:disabled{visibility:visible;opacity:.35;cursor:default}.hctl .varrow:disabled:hover{background:rgb(3 17 36/.72)}
+.console{grid-template-columns:minmax(0,1fr)}.dbar nav a,.chead a:not(.brand){min-width:44px;justify-content:center}.behind header a{display:inline-flex;align-items:center;min-height:44px}
+.galroom .inspect{top:max(82px,5.1rem)}@media(max-width:760px){.galroom .inspect{top:max(68px,4.4rem)}.tray2{flex-wrap:wrap}.tray2 p{overflow:visible;flex-basis:12rem}}

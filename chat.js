@@ -19,7 +19,10 @@ window.Chat = (() => {
     w.querySelector('form').onsubmit = e => { e.preventDefault(); const f = e.target.m, x = f.value.trim().replace(/\s+/g, ' '); if (!x) return f.focus(); const l = o.look(), item = l?.p ? l.n + (l.sub ? ', ' + l.sub.split(' ')[0] : '') : l?.n || ''; f.value = ''; ol.querySelectorAll('.mine').forEach(e => e.remove()); line('You', x, true); w.querySelector('[role=status]').textContent = 'Sent: ' + x;
       D.set(s => { s.chat = [{ x, t: Date.now(), l: item, p: l?.p || '', c: l?.c || '' }, ...(s.chat || [])].slice(0, 20); s.feed.unshift({ t: Date.now(), w: 'You', k: 'review', x: `said "${x.length > 48 ? x.slice(0, 46) + '…' : x}" at the show`, c: 'just now' }) }) };
     hide.onclick = () => { const s = w.classList.toggle('shut'); hide.textContent = s ? 'Show chat' : 'Hide'; hide.setAttribute('aria-expanded', !s) }; w.addEventListener('keydown', e => e.stopPropagation());
-    return { stop() { dead = true; clearTimeout(timer); w.remove() } };
+    /* on a short screen with big text the chat folds itself up before it can cover the name of the look */
+    let chose = false; hide.addEventListener('click', () => { chose = true }); const fit = () => { const cap = box.querySelector('.wearing'); if (chose || !cap || cap.hidden || w.classList.contains('shut')) return; const a = w.getBoundingClientRect(), b = cap.getBoundingClientRect(); if (a.bottom > b.top && a.left < b.right && a.right > b.left) { hide.click(); chose = false } };
+    const ro = new ResizeObserver(fit); ro.observe(box); ro.observe(w); const cap = box.querySelector('.wearing'); if (cap) ro.observe(cap);
+    return { stop() { dead = true; ro.disconnect(); clearTimeout(timer); w.remove() } };
   }
   return { mount, last: () => (Demo.s.chat || [])[0] };
 })();

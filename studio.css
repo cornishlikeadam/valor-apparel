@@ -13,10 +13,10 @@
 .studio button:hover,.studio button[aria-pressed=true],.studio button.btn,.studio nav a:hover{background:var(--navy);color:white}
 .studio .tools select{width:min(100%,245px);margin-left:auto}
 .atlas,.editgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,26%);gap:20px}
-.atlas canvas,.atlas aside{height:max(490px,calc(100svh - 280px))}
+.atlas canvas,.atlas .side{height:max(490px,calc(100svh - 280px))}
 .atlas canvas{width:100%;background:radial-gradient(ellipse at center,#192e4b,#081225);touch-action:none;cursor:grab}
-.atlas canvas:active{cursor:grabbing}.atlas aside{overflow:auto;padding:14px 8px}
-.atlas aside button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ccd3dd}
+.atlas canvas:active{cursor:grabbing}.atlas .side{overflow:auto;padding:14px 8px}
+.atlas .side button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ccd3dd}
 .atlas img{height:185px;width:100%;object-fit:contain;background:#dadee6;margin:12px 0}
 .studio h2,.behind h2{font-size:2.35rem;overflow-wrap:anywhere}.studio p{margin:10px 0}
 .editgrid{grid-template-columns:1fr 1fr;margin-top:24px}.editgrid fieldset{min-width:0;display:flex;gap:14px}.editgrid article{padding:16px 0;border-block:1px solid #bdc6d4}
@@ -46,8 +46,10 @@
 .behind dialog[open]{position:fixed;inset:0;margin:auto;display:flex;align-items:center;gap:18px;background:#101829;color:white;max-width:94vw;max-height:94dvh;padding:14px;border:0;width:min(600px,94vw)}
 .behind dialog img{max-width:50%;height:82dvh;object-fit:contain}.behind dialog p{margin-block:18px}.behind dialog::backdrop{background:#020510db}
 @media(max-width:760px){
-.atlas,.editgrid{grid-template-columns:minmax(0,1fr)}.atlas canvas{height:48svh}.atlas aside{height:auto}.studio .tools select{margin:0}.studio nav{gap:6px}.studio nav>*{font-size:.9rem}.studio button,.studio nav a{padding:8px}
+.atlas,.editgrid{grid-template-columns:minmax(0,1fr)}.atlas canvas{height:48svh}.atlas .side{height:auto}.studio .tools select{margin:0}.studio nav{gap:6px}.studio nav>*{font-size:.9rem}.studio button,.studio nav a{padding:8px}
 .worlds:before{background-size:auto,auto,80% auto;background-position:center,center,right center}.worldcopy{text-shadow:0 2px 9px #040917}.worldrow{gap:14px;font-size:.88rem}
 .behind header{font-size:.7rem;letter-spacing:.04em}.behind header strong{display:none}.guide p{display:none}.behind .guide{bottom:2vh;gap:10px}.guide h1{font-size:1.8rem}.stick{width:74px;height:74px}.behind h2{font-size:1.65rem}.behind dialog[open]{gap:10px;padding:8px}.behind dialog img{max-width:48%}
 }
 @media(prefers-reduced-motion:reduce){.worldrow img{transition:none}}
+
+.studio button{min-width:44px}.atlas .side a{display:inline-flex;align-items:center;min-height:44px}

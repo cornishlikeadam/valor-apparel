@@ -64,8 +64,8 @@ window.Studio = (() => {
     <div class="editgrid"><form><label>Store announcement<input name="notice" maxlength="160" value="${esc(V.notice)}"></label>
     <label>Two-hoodie discount ($)<input name="off" required type="number" min="0" value="${V.twoHoodies.off}"></label>
     ${V.products.map(p=>`<fieldset><legend>${esc(p.name)}</legend>${['price','big'].filter(k=>p[k]).map(k=>`<label>${k==='big'?'2X / 3X':'Price'} ($)<input type="number" required min="1" max="9999" name="${p.id+k}" value="${p[k]}"></label>`).join('')}</fieldset>`).join('')}
-    <p role="alert"></p><button class="btn">Save store changes</button></form><aside></aside></div>`;
-    const f=box.querySelector('form'), cart=box.querySelector('aside');
+    <p role="alert"></p><button class="btn">Save store changes</button></form><section class="side"></section></div>`;
+    const f=box.querySelector('form'), cart=box.querySelector('.side');
     f.onsubmit=e=>{
       e.preventDefault();const data=new FormData(f), draft=structuredClone(V);
       draft.notice=data.get('notice'); draft.twoHoodies.off=+data.get('off');
@@ -127,8 +127,8 @@ window.Studio = (() => {
     box.innerHTML=`<div class="tools"><h1>Site map</h1><span>${nodes.length} nodes · ${edges.length} connections</span>
       <select aria-label="Find a node">${nodes.map((n,i)=>`<option value="${i}">${esc(n.name)}</option>`).join('')}</select>
       <button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Recenter</button></div>
-      <div class="atlas"><canvas aria-label="Drag nodes or the background. Choose a node from the list for details."></canvas><aside></aside></div>`;
-    const cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),info=box.querySelector('aside'),select=box.querySelector('select');
+      <div class="atlas"><canvas aria-label="Drag nodes or the background. Choose a node from the list for details."></canvas><section class="side"></section></div>`;
+    const cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),info=box.querySelector('.side'),select=box.querySelector('select');
     let chosen,scale,x,y,drag,raf,energy=0,w,h;
     const colors=['#9ccaff','#ffe0a8','#71dad0','#c4a3ff','#ff92ad','#a4eb90','#ffcb05'];
     groups.forEach((g,i)=>{
