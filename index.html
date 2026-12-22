@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valor Apparel Co. Courage, Strength, Authority</title>
+<meta name="claude:search" content="Valor Apparel Co. demo store: clothes, 3D runway show, checkout, order tracking, owner desk, film booking">
+<meta name="description" content="Hoodies, beanies and V-Tech sets from Valor Apparel Co., and films from Valor Media Group.">
+<meta name="theme-color" content="#eceef2">
+<link rel="icon" href="img/lion.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rooms.css">
+</head>
+<body>
+<div class="home">
+<a class="skip" href="#main">Skip to the pad</a>
+<p class="notice" id="notice" hidden></p>
+<header class="top">
+  <a class="brand" href="#main" aria-label="Valor, home"><img src="img/lion.svg" alt="" width="40" height="52"><img class="word" src="img/word.svg" alt="" width="120" height="26"></a>
+  <a class="demo-tag demo-only press" href="#tour" hidden>Demo</a>
+  <nav aria-label="Main"><a href="#built">Clothes</a><a href="#show" class="demo-only" hidden>Show</a><a href="#media">Media</a><a href="#story" class="nstory">Story</a></nav>
+  <button class="bagbtn" id="bagbtn" type="button">Bag <span id="bagn">0</span></button>
+</header>
+</div>
+
+<main id="main" class="home">
+  <section class="stage" aria-label="The Valor pad">
+    <h1>You weren’t created to blend&nbsp;in.</h1>
+    <div class="pad" id="pad"></div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="What is on the pad" id="filter">
+        <button type="button" data-f="all" aria-pressed="true">Everything</button><button type="button" data-f="clothes" aria-pressed="false">Clothes</button><button type="button" data-f="films" aria-pressed="false">Films</button>
+      </div>
+      <div class="seg" role="group" aria-label="How many panels" id="count">
+        <button type="button" data-n="2" aria-pressed="false" aria-label="2 panels">2</button><button type="button" data-n="4" aria-pressed="false" aria-label="4 panels">4</button><button type="button" data-n="6" aria-pressed="true" aria-label="6 panels">6</button>
+      </div>
+      <button class="plain" type="button" id="playall">Pause all</button>
+      <button class="plain" type="button" id="reset" hidden>Reset pad</button>
+    </div>
+    <p class="sr" aria-live="polite" id="say"></p>
+  </section>
+
+  <section class="built" id="built">
+    <div class="shots"><img id="shot" src="img/hoodie-navy-front.webp" alt="" width="1100" height="1005"><div class="seg views" role="group" aria-label="View" id="views"></div></div>
+    <div class="buy">
+      <h2>Built Different.</h2>
+      <p>The Navy and Sandshell collection. Made to order in each preorder window.</p>
+      <div id="builder"></div>
+    </div>
+  </section>
+
+  <section class="vtech" id="vtech">
+    <img class="v1" src="img/vtech-black-1.webp" alt="" width="1000" height="1783" loading="lazy">
+    <img class="v2" src="img/vtech-black-2.webp" alt="" width="1000" height="1783" loading="lazy">
+    <div class="buy"><h2>V-Tech Essentials</h2><div id="vform"></div></div>
+  </section>
+
+  <section class="showband demo-only" aria-label="The show" hidden>
+    <div><h2>Front row is open.</h2><p>Watch the clothes walk. Clap, look around, and take a picture from your seat.</p><a class="btn sand" href="#show">Take your seat</a></div>
+  </section>
+
+  <section class="talk demo-only" id="talk" aria-label="Reviews" hidden>
+    <div class="head"><h2>Word gets around.</h2><p data-av></p></div>
+    <div class="rail" tabindex="0" aria-label="Recent reviews"></div>
+    <div class="head"><p class="now"><span></span></p><a class="link" href="#reviews">Read them all or write one</a></div>
+  </section>
+
+  <nav class="doors demo-only" aria-label="More from Valor" hidden>
+    <a href="#pride"><b>The Pride</b><span>Your member card, your points, and a vote on the next color.</span></a>
+    <a href="#team"><b>Teams</b><span>Put your people’s name on the back.</span></a>
+    <a href="#tag"><b>Is it real?</b><span>Check the number on your tag.</span></a>
+    <a href="#film"><b>Film desk</b><span>Pick a date and see the price.</span></a>
+  </nav>
+
+  <section class="media" id="media">
+    <div class="mhead">
+      <h2>Valor Media Group</h2>
+      <p>For all of your media needs. Tell us what you want filmed and send it as a text.</p>
+      <a class="btn line demo-only" href="#film" hidden>Pick a date and see the price</a>
+    </div>
+    <form id="brief" novalidate>
+      <fieldset class="looks"><legend>Which look is closest?</legend><div id="looks"></div>
+        <p class="fine" id="looknote">Films tagged AI sample show a style. They are not client work.</p></fieldset>
+      <div class="fields">
+        <label>What is it for?<select name="kind"><option>An event</option><option>A team or school</option><option>A church or ministry</option><option>A business</option><option>Music</option><option>Something else</option></select></label>
+        <label>Date, if you have one<input name="date" type="date"></label>
+        <label>Where<input name="place" type="text" autocomplete="address-level2" placeholder="City or venue"></label>
+        <label class="wide">Your name<input name="name" type="text" autocomplete="name" required aria-describedby="nameerr"><span class="err" id="nameerr" role="alert"></span></label>
+        <label class="wide">Anything else<textarea name="more" rows="3"></textarea></label>
+      </div>
+      <div class="send">
+        <h3>Your text</h3>
+        <p class="bubble" id="bubble"></p>
+        <button class="btn sand" type="submit">Open as a text</button>
+        <p class="fine">Goes to <span data-phone></span>. Nothing is sent until you press send on your phone.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="story" id="story">
+    <img src="img/logo.svg" alt="Valor lion mark with the words Courage, Strength, Authority" width="1592" height="1857" loading="lazy">
+    <div>
+      <h2>A statement of who you are.</h2>
+      <p>Valor stands for courage, strength and authority. Those words are a reminder to face life with resilience and purpose.</p>
+      <p>We started in 2018 on the belief that clothing should be both stylish and accessible. Valor is a brand for everyone, and it is here to help you live boldly.</p>
+      <div class="reach">
+        <a class="btn" id="call" href="#">Call <span data-phone></span></a>
+        <a class="btn line" id="ig" href="#" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <form id="news" novalidate>
+        <label for="mail">Get 10% off your first purchase</label>
+        <div class="row"><input id="mail" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="mailerr"><button class="btn" type="submit">Sign up by text</button></div>
+        <span class="err" id="mailerr" role="alert"></span>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="home"><img src="img/lion-sand.svg" alt="" width="40" height="52"><p>© 2026 Valor Apparel Co. and Valor Media Group</p><p id="previewline" hidden>This is a demo. The live store is <a href="https://thevalorapparel.com/">thevalorapparel.com</a>.</p></footer>
+
+<div id="rooms" hidden></div>
+
+<dialog id="bag" aria-labelledby="bagh">
+  <div class="baghead"><h2 id="bagh">Your bag</h2><button type="button" class="plain" id="bagx">Close</button></div>
+  <div id="baglist"></div>
+</dialog>
+
+<script src="content.js"></script>
+<script src="fluid.js"></script>
+<script src="qr.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script src="rooms.js"></script>
+</body>
+</html>

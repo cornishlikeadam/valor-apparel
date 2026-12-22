@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Valor owner desk</title><link rel="icon" href="img/lion.svg"><link rel="stylesheet" href="style.css">
+<style>
+main{max-width:980px;margin:0 auto;padding:1.5rem var(--edge) 8rem;display:grid;gap:2.5rem}
+h1{font-size:clamp(2.5rem,6vw,4rem)}h2{font-size:2.25rem;margin-bottom:1rem}
+section{background:#fff;padding:clamp(1.1rem,3vw,2rem)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;padding:1.1rem 0;border-top:1.5px solid var(--mist);align-items:start}
+.nums{display:flex;gap:.75rem}.nums label,.f{display:grid;gap:.3rem;font-weight:500;font-size:.9375rem}
+input[type=number],input[type=text],select{min-height:46px;padding:.5rem .7rem;border:1.5px solid #7a869e;background:#fff;width:100%}input[type=number]{width:6rem}
+.tick{display:flex;gap:.7rem;align-items:center;min-height:44px;font-weight:500}.tick input{width:22px;height:22px;flex:none}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.bar{position:fixed;inset:auto 0 0;background:var(--navy);color:#fff;padding:.9rem var(--edge);display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center}.bar p{margin-right:auto}.bar .plain{color:#fff}.bar :focus-visible{outline-color:var(--sand);box-shadow:none}
+@media(max-width:640px){.r{grid-template-columns:1fr}.places{grid-template-columns:1fr 1fr}main{padding-bottom:13rem}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html" aria-label="Back to the site"><img src="img/lion.svg" alt=""><img class="word" src="img/word.svg" alt=""></a><nav aria-label="Main"><a href="index.html">See the site</a></nav></header>
+<main>
+  <div><h1>Owner desk</h1><p>Change prices, sizes, films and the pad here. The site in this browser updates right away. Visitors see it after you save the content file and upload it.</p></div>
+  <section><h2>The shop door</h2>
+    <label class="tick"><input type="checkbox" id="drop"> Built Different preorder is open</label>
+    <label class="tick"><input type="checkbox" id="demo"> Demo is on (sample people, orders, reviews, the show and checkout). Changes after you save the file.</label>
+    <label class="f">Line across the top of the site<input type="text" id="notice" maxlength="90" placeholder="Leave empty to hide it"></label></section>
+  <section><h2>Prices and sizes</h2><p class="fine">Tick a size that has sold out.</p><div id="prods"></div></section>
+  <section><h2>The pad</h2><p class="fine" style="margin-bottom:1rem">Places 1 and 4 are the tall panels.</p><div class="places" id="places"></div><p class="err" id="perr" role="alert"></p></section>
+  <section><h2>Films</h2><div id="films"></div></section>
+</main>
+<div class="bar"><p id="msg" role="status">No changes yet.</p><button type="button" class="plain" id="undo">Undo all changes</button><button type="button" class="btn sand" id="save">Save content file</button></div>
+<script src="content.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=structuredClone(window.VALOR);const base=JSON.stringify(window.VALOR);try{const d=JSON.parse(localStorage.getItem('valor-draft'));if(d&&d.base===base)Object.assign(V,d.v)}catch{}
+let bad=false;
+function keep(){$('#perr').textContent='';const s=new Set(V.pads.all);bad=s.size<V.pads.all.length;if(bad){$('#perr').textContent='The same thing is on the pad twice. Pick six different ones.';$('#msg').textContent='Fix the pad to keep this change.';return}
+ try{localStorage.setItem('valor-draft',JSON.stringify({base,v:V}));localStorage.removeItem('valor-pad');$('#msg').textContent='Changed in this browser. Not saved to the file yet.'}catch{$('#msg').textContent='This browser blocked the preview. You can still save the file.'}}
+function draw(){
+ $('#drop').checked=V.dropOpen;$('#demo').checked=V.demo;$('#notice').value=V.notice;
+ $('#prods').innerHTML=V.products.map((p,i)=>`<div class="r"><div><h3>${esc(p.name)}</h3>${p.sizes.length?`<div style="display:flex;flex-wrap:wrap;gap:0 1.25rem">${p.sizes.map(s=>`<label class="tick"><input type="checkbox" data-i="${i}" data-s="${s}" ${p.soldOut.includes(s)?'checked':''}>${s}<span class="sr"> of ${esc(p.name)} sold out</span></label>`).join('')}</div>`:''}</div><div class="nums"><label>Price<input type="number" min="1" step="1" data-i="${i}" data-k="price" value="${p.price}"></label>${p.big?`<label>2X and 3X<input type="number" min="1" step="1" data-i="${i}" data-k="big" value="${p.big}"></label>`:''}</div></div>`).join('');
+ const opts=[...V.products.flatMap(p=>p.colors.map(c=>[`${p.id}:${c.id}`,p.name+(p.colors.length>1?', '+c.name:'')])),...V.films.map(f=>['film:'+f.id,'Film: '+f.title])];
+ $('#places').innerHTML=V.pads.all.map((x,i)=>`<label class="f">Place ${i+1}${i==0||i==3?', tall':''}<select data-p="${i}">${opts.map(([v,t])=>`<option value="${v}" ${v===x?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`).join('');
+ $('#films').innerHTML=V.films.map((f,i)=>`<div class="r"><label class="f">Title<input type="text" data-f="${i}" data-k="title" value="${esc(f.title)}"></label><div><label class="tick"><input type="checkbox" data-f="${i}" data-k="show" ${f.hidden?'':'checked'}> Show on the site</label><label class="tick"><input type="checkbox" data-f="${i}" data-k="sample" ${f.sample?'checked':''}> Tag as an AI sample</label></div></div>`).join('');
+}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='drop')V.dropOpen=t.checked;else if(t.id==='demo')V.demo=t.checked;else if(t.id==='notice')V.notice=t.value.trim();
+ else if(d.s){const p=V.products[d.i];p.soldOut=p.sizes.filter(s=>s===d.s?t.checked:p.soldOut.includes(s))}
+ else if(d.i){const n=Math.round(+t.value);if(!(n>0)){t.value=V.products[d.i][d.k];$('#msg').textContent='A price has to be a number above 0.';return}V.products[d.i][d.k]=t.value=n}
+ else if(d.p)V.pads.all[d.p]=t.value;
+ else if(d.f){const f=V.films[d.f];if(d.k==='show')f.hidden=!t.checked;else if(d.k==='sample')f.sample=t.checked;else f.title=t.value.trim()||f.title}
+ keep()});
+$('#save').onclick=()=>{if(bad)return $('#places select').focus();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['/* Saved from owner.html. Put this file next to index.html in place of the old content.js. */\nwindow.VALOR = '+JSON.stringify(V,null,2)+';\n'],{type:'text/javascript'}));a.download='content.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#msg').textContent='Downloaded content.js. Replace the old one with it and upload.'};
+$('#undo').onclick=()=>{localStorage.removeItem('valor-draft');location.reload()};
+draw();
+</script>
+</body>
+</html>
