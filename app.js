@@ -163,11 +163,12 @@ press($('#count'), $(`#count [data-n="${pad.dataset.n}"]`)); layout(); Fluid.seg
 /* ---------- Built Different ---------- */
 let bs = { color: 'navy', beanie: false }, side = 0;
 function shots() {
-  const p = bs.beanie ? P.set : P.hoodie, c = p.colors.find(c => c.id === bs.color), im = $('#shot'); side = Math.min(side, c.photos.length - 1);
-  im.src = `img/${c.photos[side]}.webp`; im.className = bs.beanie ? 'full' : ''; im.alt = `${p.name} in ${c.name}` + (bs.beanie ? '' : side ? ', back' : ', front');
+  const p = bs.beanie ? P.set : P.hoodie, c = p.colors.find(c => c.id === bs.color); side = Math.min(side, c.photos.length - 1);
+  shot.set(c.photos.map((f, i) => ({ src: `img/${esc(f)}.webp`, cls: bs.beanie ? 'full' : '', alt: esc(`${p.name} in ${c.name}` + (bs.beanie ? '' : i ? ', back' : ', front')) })), side);
   $('#views').innerHTML = ['Front', 'Back'].map((t, i) => `<button type="button" aria-pressed="${!bs.beanie && i === side}">${t}</button>`).join(''); $('#views').hidden = bs.beanie;
-  $$('#views button').forEach((b, i) => b.onclick = () => { side = i; shots(); $$('#views button')[i].focus() });
 }
+const face = i => { side = i; $$('#views button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)) }, shot = Fluid.wipe($('#shot'), { onSettle: face });
+$('#views').onclick = e => { const i = $$('#views button').indexOf(e.target.closest('button')); if (i >= 0) shot.go(i) };
 if (P.hoodie) { buyForm($('#builder'), 'hoodie', 'navy', { beanie: true, onChange: s => { bs = s; shots() } }); shots() }
 const vt = id => { const c = P.vtech.colors.find(c => c.id === id); [$('.v1'), $('.v2')].forEach((im, i) => { im.src = `img/${c.photos[i]}.webp`; im.alt = `V-Tech hoodie and joggers in ${c.name}` }) };
 if (P.vtech) { buyForm($('#vform'), 'vtech', 'black', { onChange: s => vt(s.color) }); vt('black') }

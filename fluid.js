@@ -151,5 +151,20 @@ window.Fluid = (() => {
     return { go };
   }
 
-  return { Spring, Tracker, drag, flip, carry, boxOf, sheet, seg, project, rubber, soft, clamp, calm };
+  /* ---------- wipe: pictures stacked in one frame, with a line you pull across ----------
+     The line stays under the finger. Let go and it finishes the way it was heading. */
+  function wipe(host, o = {}) {
+    host.classList.add('wipe'); host.innerHTML = '<div class="wp"></div><span class="wl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span>';
+    const box = host.firstChild, line = host.lastChild; let list = [], at = 0, x0, w0, peeked = false; const W = () => host.clientWidth || 1, last = () => list.length - 1;
+    const s = new Spring(0, p => { const ims = box.children; for (let i = 0; i < ims.length; i++) { const f = clamp(p - i + 1, 0, 1); ims[i].style.clipPath = i && f < 1 ? `inset(0 0 0 ${(1 - f) * 100}%)` : ''; ims[i].style.visibility = f ? '' : 'hidden' }
+      const f = p - Math.floor(p), end = p >= last() - .0005; line.style.translate = `${(end && f < .001 ? 0 : 1 - f) * W()}px 0`; line.classList.toggle('left', end && f < .001); line.hidden = last() < 1; o.onMove?.(p) }, { response: .45, eps: .0008 });
+    const settle = (n, v) => { n = clamp(n, 0, last()); const was = at; at = n; const p = s.to(n, { velocity: v || 0, damping: 1 }); if (n !== was) o.onSettle?.(n); return p };
+    drag(host, { axis: 'x', ignore: 'button', when: () => last() > 0, start() { peeked = true; x0 = s.grab(); w0 = W(); host.classList.add('held') }, move(m) { s.set(soft(x0 - m.dx / w0, 0, last(), .25)) }, end(m) { host.classList.remove('held'); const to = s.x + project(-m.vx) / w0, home = Math.round(x0); settle(Math.abs(to - x0) < .28 ? home : clamp(Math.round(x0 + Math.sign(to - x0) * Math.max(.51, Math.abs(to - x0))), home - 1, home + 1), -m.vx / w0) } });
+    /* the first time it is on screen the line gives a small tug, so the hand knows what to do */
+    new IntersectionObserver((e, io) => { if (!e[0].isIntersecting) return; io.disconnect(); setTimeout(() => { if (peeked || calm() || last() < 1 || at) return; peeked = true; s.to(.16, { response: .5 }).then(ok => ok && s.to(0, { response: .6, damping: .8 })) }, 500) }, { threshold: .6 }).observe(host);
+    new ResizeObserver(() => s.on(s.x)).observe(host);
+    return { set(srcs, n = 0) { list = srcs; at = clamp(n, 0, last()); box.innerHTML = srcs.map(i => `<img src="${i.src}" alt="${i.alt || ''}" class="${i.cls || ''}" draggable="false">`).join(''); s.to(at, { instant: true }) }, go: n => { peeked = true; return settle(n) }, get at() { return at } };
+  }
+
+  return { Spring, Tracker, drag, flip, carry, boxOf, sheet, seg, wipe, project, rubber, soft, clamp, calm };
 })();
