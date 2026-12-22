@@ -117,3 +117,32 @@ input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
 @media (max-width:560px){.nmedia{display:none}}
 @media (max-width:360px){.room .seg button{padding-inline:.5rem;font-size:.875rem}.cal button{font-size:.9375rem;padding:0;min-width:0}.cut{min-width:0}.home .demo-tag{padding:.2rem .45rem}}
 .room h1:focus{outline:none;box-shadow:none}
+
+/* the ghost gallery (walk-in): curved hall, controls over a navy fade like the show */
+.galroom{position:relative;display:flex;flex-direction:column;min-height:max(100svh,480px);background:#0a1122;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.gal-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.gal-cv:active{cursor:grabbing}.gal-cv:focus-visible{outline-offset:-6px;outline-color:var(--sand)}
+.galroom .rtop{position:relative;z-index:6;pointer-events:none}.galroom .rtop>*{pointer-events:auto}
+.galroom::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(transparent,rgb(10 17 34/.88) 78%);pointer-events:none;z-index:2}
+.gfoot{position:relative;margin-top:auto;z-index:4;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem 2rem;padding:0 var(--edge) var(--edge);pointer-events:none}.gfoot>*{pointer-events:auto}
+.gfoot[hidden],.gover[hidden],.gcap .btn[hidden]{display:none!important}
+.gcap{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;justify-items:start;max-width:min(30rem,100%);min-width:0}.gcap .btn{white-space:normal;max-width:100%}
+.gcap .gk{margin:0;font-size:.8125rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sand)}
+.gcap h2{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-size:clamp(2.5rem,5.5vw,4.5rem);line-height:.9;text-transform:uppercase}
+.gcap .reach{flex-wrap:wrap}
+.gctl{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;gap:.8rem;max-width:min(27rem,100%);min-width:0}
+.ghint{margin:0;font-size:.9375rem;color:#dbe3f2;text-align:right}
+.garrows{display:flex;gap:.6rem}
+.garrows button{display:grid;place-items:center;width:52px;height:52px;border:1.5px solid #fff;background:rgb(10 17 34/.55);color:#fff;touch-action:manipulation}
+.garrows button:hover{background:#ffffff1f}
+.gdots{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+.gdots button{min-height:44px;padding:.45rem .8rem;border:1.5px solid #ffffff8c;background:rgb(10 17 34/.55);color:#fff;font-weight:600;touch-action:manipulation}
+.gdots button:hover{background:#ffffff1f}
+.gdots button.on{background:var(--sand);border-color:var(--sand);color:var(--navy)}
+.galroom .wait{z-index:3}
+.gover{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:var(--navy);border:1.5px solid var(--sand);padding:1.5rem;display:grid;gap:1rem;justify-items:center;text-align:center;max-width:min(92vw,30rem)}
+.gover h2{font-family:"Barlow Condensed";font-style:italic;font-weight:800;font-size:clamp(1.9rem,4vw,3rem);line-height:.95;text-transform:uppercase}
+.gover p{margin:0;color:#dbe3f2}
+.gover .reach{flex-wrap:wrap;justify-content:center}
+@media (max-width:900px){.gfoot{flex-direction:column;align-items:start}.gctl{justify-items:start}.ghint{text-align:left}.gdots{justify-content:flex-start}}
+@media (max-width:560px){.gcap h2{font-size:2.2rem}.garrows button{width:48px;height:48px}.gover{padding:1.1rem}}

@@ -199,5 +199,5 @@ window.ValorShow = (() => {
     }
     await person(looks[0].model); await next(); on[0].z = -7.6; api.start(); (async () => { for (const l of looks) await person(l.model); await castCrowd() })(); return api;
   }
-  return { mount, load, SEATS };
+  return { mount, load, SEATS, dress };
 })();
