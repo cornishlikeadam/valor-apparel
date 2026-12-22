@@ -11,7 +11,7 @@
 .tiles{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:14px 0 10px}.tiles::-webkit-scrollbar{display:none}
 .trow{display:flex;align-items:flex-start;gap:14px;width:max-content;height:clamp(132px,19svh,184px);padding:6px var(--edge)}
 .trow button{flex:none;position:relative;width:clamp(76px,10.5svh,100px);height:clamp(76px,10.5svh,100px);padding:0;border:0;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#1a569c,#06254d);transition:width .32s var(--out),height .32s var(--out),box-shadow .2s;opacity:.86}
-.trow button img{width:100%;height:100%;object-fit:cover;max-width:none}.trow button.cutout img{object-fit:contain;padding:10%;box-sizing:border-box;object-position:50% 50%!important}
+.trow button img{width:100%;height:100%;object-fit:cover;max-width:none}.trow .tlab{position:absolute;left:0;right:0;bottom:0;padding:3px 4px 4px;font-size:.7rem;line-height:1.1;font-weight:600;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgb(4 12 25/.88));pointer-events:none}.trow button.cutout img{object-fit:contain;padding:10%;box-sizing:border-box;object-position:50% 50%!important}
 .trow button:hover{opacity:1}.trow [aria-pressed=true]{width:clamp(118px,17svh,164px);height:clamp(118px,17svh,164px);opacity:1;border-radius:20px;box-shadow:0 0 0 3px var(--night),0 0 0 6px var(--maize),0 14px 44px rgb(255 203 5/.28)}
 .trow button:focus-visible{outline:none}.trow button:not([aria-pressed=true]):focus-visible{box-shadow:0 0 0 3px var(--night),0 0 0 6px #fff}
 .cmain{align-self:end;display:grid;gap:.9rem;justify-items:start;padding:1rem var(--edge) 0;max-width:min(46rem,100%)}

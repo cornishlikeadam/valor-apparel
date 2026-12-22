@@ -30,7 +30,7 @@ window.Console = (() => {
     const tiles = o.tiles, small = matchMedia('(max-width:760px)').matches || navigator.connection?.saveData;
     el.innerHTML = `<section class="console dark"><div class="cart" aria-hidden="true"></div><canvas class="dust" aria-hidden="true"></canvas>
       <header class="chead"><a class="brand" href="#main" aria-label="Valor, back to the store"><img src="img/lion-sand.svg" alt="" width="34" height="44"></a><b>${esc(o.label)}</b>${o.head || ''}<button class="plain" type="button" data-sound aria-pressed="${heard()}">Sound ${heard() ? 'on' : 'off'}</button><span class="num" data-clock></span></header>
-      <div class="tiles" role="group" aria-label="Pick a room"><div class="trow">${tiles.map((t, i) => `<button type="button" data-i="${i}" aria-label="${esc(t.t)}" class="${t.cut ? 'cutout' : ''}"><img src="${t.thumb || t.img}" alt="" draggable="false" style="object-position:${t.pos || '50% 30%'}"></button>`).join('')}</div></div>
+      <div class="tiles" role="group" aria-label="Pick a room"><div class="trow">${tiles.map((t, i) => `<button type="button" data-i="${i}" aria-label="${esc(t.t)}" class="${t.cut ? 'cutout' : ''}"><img src="${t.thumb || t.img}" alt="" draggable="false" style="object-position:${t.pos || '50% 30%'}"><span class="tlab" aria-hidden="true">${esc(t.t)}</span></button>`).join('')}</div></div>
       <div class="cmain"><h1></h1><p class="cline"></p><div class="reach"><a class="btn maize" data-go></a></div></div>
       <div class="cfoot"><p class="csay" aria-live="polite"></p><div class="ccards"></div></div></section>`;
     const $ = s => el.querySelector(s), box = $('.console'), row = $('.trow'), wrap = $('.tiles'), bs = [...row.children], art = $('.cart'), go = $('[data-go]'), sky = light($('.dust'));
@@ -43,7 +43,7 @@ window.Console = (() => {
     }
     function pick(i, focus) {
       i = clamp(i, 0, tiles.length - 1); if (i === idx) { if (focus) bs[i].focus({ preventScroll: true }); return } const dir = i - idx, first = idx < 0; idx = i; last[o.key] = i; const t = tiles[i];
-      bs.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.tabIndex = k === i ? 0 : -1 }); $('h1').textContent = t.t; $('.cline').textContent = t.line; go.textContent = t.go || 'Open'; go.href = t.href; if (/^https?:/.test(t.href)) go.target = '_blank'; else go.removeAttribute('target');
+      bs.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); b.tabIndex = k === i ? 0 : -1 }); $('h1').textContent = t.t; $('.cline').textContent = t.line; go.textContent = t.go ? `${t.go}: ${t.t}` : t.t; go.href = t.href; if (/^https?:/.test(t.href)) go.target = '_blank'; else go.removeAttribute('target');
       $('.csay').textContent = (typeof t.say === 'function' ? t.say() : t.say) || ''; $('.ccards').innerHTML = (t.cards || []).map(c => `<a href="${c.href}" class="${c.cut ? 'cutout' : ''}"><img src="${c.img}" alt="" loading="lazy" draggable="false"><span>${esc(c.t)}</span></a>`).join('');
       show(i); if (focus) bs[i].focus({ preventScroll: true });
       /* the row runs so the lit tile keeps some room on its left */
