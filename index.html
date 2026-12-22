@@ -18,7 +18,7 @@
 <body>
 <div class="home">
 <a class="skip" href="#main">Skip to the pad</a>
-<p class="notice" id="notice" hidden></p>
+<aside class="notice" id="notice" aria-label="Store notice" hidden></aside>
 <header class="top">
   <a class="brand" href="#main" aria-label="Valor, home"><img src="img/lion.svg" alt="" width="40" height="52"><img class="word" src="img/word.svg" alt="" width="120" height="26"></a>
   <a class="demo-tag demo-only press" href="#tour" hidden>Demo</a>
@@ -30,6 +30,10 @@
 <main id="main" class="home">
   <section class="stage" aria-label="The Valor pad">
     <h1>You weren’t created to blend&nbsp;in.</h1>
+    <div class="lead">
+      <p class="proof" id="proof"></p>
+      <div class="reach"><a class="btn" href="#built">Shop the drop</a><a class="btn line demo-only" href="#show" hidden>Watch the show</a></div>
+    </div>
     <div class="pad" id="pad"></div>
     <div class="ctl">
       <div class="seg" role="group" aria-label="What is on the pad" id="filter">
@@ -65,7 +69,8 @@
   </section>
 
   <section class="talk demo-only" id="talk" aria-label="Reviews" hidden>
-    <div class="head"><h2>Ask somebody your size.</h2><label class="ruler"><span>Your height: <b data-h></b></span><input type="range" min="60" max="78" value="70"></label></div>
+    <div class="head"><h2>Ask somebody your size.</h2></div>
+    <div class="rultool"><label class="ruler"><span>Your height: <b data-h></b></span><input type="range" min="60" max="78" value="70"></label><div class="railnav"><button type="button" data-rprev aria-label="Shorter reviews">←</button><button type="button" data-rnext aria-label="Taller reviews">→</button></div></div>
     <div class="rail tall" tabindex="0" role="region" aria-label="Reviews, shortest to tallest"></div>
     <div class="head"><p class="now"><span></span></p><a class="link" href="#reviews" data-av></a></div>
   </section>
@@ -77,7 +82,7 @@
   <section class="media" id="media">
     <div class="mhead">
       <h2>Valor Media Group</h2>
-      <p>For all of your media needs. Tell us what you want filmed and send it as a text.</p>
+      <p>Films and photos for events, teams, churches, businesses and music. Tell us what you want filmed and send it as a text.</p>
       <a class="btn line demo-only" href="#film" hidden>Pick a date and see the price</a>
     </div>
     <form id="brief" novalidate>
@@ -111,8 +116,9 @@
       </div>
       <form id="news" novalidate>
         <label for="mail">Get 10% off your first purchase</label>
-        <div class="row"><input id="mail" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="mailerr"><button class="btn" type="submit">Sign up by text</button></div>
+        <div class="row"><input id="mail" type="tel" inputmode="tel" autocomplete="tel" placeholder="314 555 0142" aria-describedby="mailerr consent"><button class="btn" type="submit">Text me 10% off</button></div>
         <span class="err" id="mailerr" role="alert"></span>
+        <p class="fine" id="consent">By signing up you agree to get texts from Valor about drops and offers. Message rates may apply. Reply STOP to stop.</p>
       </form>
     </div>
   </section>

@@ -18,11 +18,15 @@ const text = body => {
   $('.bubble', d).textContent = body; document.body.append(d); const s = Fluid.sheet(d); $('.btn', d).onclick = () => s.close(); d.addEventListener('close', () => d.remove()); s.open();
 };
 const say = t => { $('#say').textContent = t };
+/* the hero's proof line: only what the store actually sells, read from content.js so it never goes stale */
+{ const drop = V.products.filter(p => p.drop && !p.hidden && !p.concept).slice(0, 3), pr = $('#proof'); if (pr) pr.textContent = drop.length ? `Preorder, made to order. ${drop.map(p => `${p.short || p.name} ${p.big ? 'from ' : ''}$${p.price}`).join(' · ')}.` : 'Preorder, made to order.' }
 
 /* small facts */
 $$('[data-phone]').forEach(e => e.textContent = V.phone);
 $('#call').href = 'tel:' + V.textTo; if (V.demo) $('#call').onclick = e => { e.preventDefault(); say(`The demo does not call. The number is ${V.phone}.`); $('#call').textContent = 'Demo: no call placed' }; $('#ig').href = V.instagram;
-if (V.notice) { $('#notice').textContent = V.notice; $('#notice').hidden = false }
+const notice = $('#notice');
+if (V.notice) { notice.textContent = V.notice; notice.hidden = false }
+else if (V.demo) { notice.innerHTML = `<p>Demo storefront. The live store is <a href="${esc(V.store)}">thevalorapparel.com</a>.</p>`; notice.hidden = false }
 $('#previewline').hidden = !V.preview;
 
 /* ---------- bag ---------- */
@@ -39,7 +43,7 @@ function saveBag() { store.set('valor-bag', bag); $('#bagn').textContent = count
 function add(p, c, s, w = '') { const hit = bag.find(i => i.p === p && i.c === c && i.s === s && (i.w || '') === w); hit ? hit.q++ : bag.push({ p, c, s, q: 1, ...(w ? { w } : {}) }); saveBag() }
 function drawBag() {
   const box = $('#baglist');
-  if (!bag.length) { box.innerHTML = '<p>Nothing in here yet. Pick a color and a size on any panel to add it.</p>'; return }
+  if (!bag.length) { box.innerHTML = '<p>Nothing in here yet. Pick a color and a size on any panel to add it.</p><div class="bagend"><a class="btn" href="#built" data-shop>Shop the drop</a></div>'; return }
   const t = totals();
   box.innerHTML = bag.map((i, k) => { const p = P[i.p], c = p.colors.find(c => c.id === i.c);
     return `<div class="line-i"><img src="img/${esc(c.photos[0])}.webp" alt=""><div><b>${esc(p.name)}</b>${esc(label(i))}<br>
@@ -52,6 +56,7 @@ $('#baglist').addEventListener('click', e => {
   const b = e.target.closest('[data-d]');
   if (b) { const k = +b.dataset.k, d = b.dataset.d; bag[k].q += +d; if (bag[k].q < 1) bag.splice(k, 1); saveBag(); ($(`[data-k="${k}"][data-d="${d}"]`) || $('#bagx')).focus() }
   if (e.target.closest('a[href="#checkout"]')) bagSheet.close();
+  if (e.target.closest('[data-shop]')) bagSheet.close();
   if (e.target.id === 'order') { const t = totals(); text(`Hi Valor, I'd like to order:\n${bag.map(i => `${i.q} x ${P[i.p].name}, ${label(i)}, ${money(i.q * priceOf(P[i.p], i.s))}`).join('\n')}\n${t.off ? `Code ${V.twoHoodies.code}: -${money(t.off)}\n` : ''}Total before shipping and tax: ${money(t.total)}`) }
 });
 const dlg = $('#bag');
@@ -70,14 +75,17 @@ function buyForm(host, id, color, opt = {}) {
     host.innerHTML = `<form class="form" novalidate><p>${esc(real.about)}</p>
     ${p.colors.length > 1 ? `<fieldset><legend>${esc(p.pick || 'Color')}</legend><div class="opts">${p.colors.map(c => `<label class="sw"><input type="radio" name="${n}c" value="${c.id}" ${c.id === color ? 'checked' : ''}><i style="--c:${c.hex}"></i>${esc(c.name)}</label>`).join('')}</div></fieldset>` : ''}
     ${real.words ? `<label class="own"><span>${esc(real.words.label)}</span><input type="text" name="${n}w" maxlength="${real.words.max}" value="${esc(own)}" placeholder="A name or a number" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>` : ''}
-    ${real.sizes.length ? `<fieldset><legend>${esc(real.sizeWord || 'Size')}</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div>${real.guide === false ? '' : `<div class="fitrow"><button class="link" type="button" data-fit>Find my size</button>${fitLine(real.id)}</div>`}</fieldset>` : ''}
-    ${opt.beanie && P.set ? `<fieldset><legend>Add the beanie</legend><div class="opts"><label><input type="radio" name="${n}b" value="" ${beanie ? '' : 'checked'}>Hoodie only</label><label><input type="radio" name="${n}b" value="1" ${beanie ? 'checked' : ''}>With beanie</label></div></fieldset>` : ''}
-    <p class="price">${money(priceOf(real, size))}${real.drop ? `<small>${closed ? 'This preorder is closed.' : real.concept ? 'New design. Preorder, made to order.' : 'Preorder. Made to order.'}</small>` : ''}</p>
+    ${real.sizes.length ? `<fieldset data-sizeset><legend>${esc(real.sizeWord || 'Size')}</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div><p class="err sizeerr" role="alert"></p>${real.guide === false ? '' : `<div class="fitrow"><button class="link" type="button" data-fit>Find my size</button>${fitLine(real.id)}</div>`}</fieldset>` : ''}
+    ${opt.beanie && P.set ? `<fieldset><legend>Add the beanie</legend><div class="opts"><label><input type="radio" name="${n}b" value="" ${beanie ? '' : 'checked'}>Hoodie only</label><label><input type="radio" name="${n}b" value="1" ${beanie ? 'checked' : ''}>With beanie</label></div><p class="fine" data-delta></p></fieldset>` : ''}
+    <p class="price">${money(priceOf(real, size))}</p>
+    ${real.drop ? `<p class="preline">${closed ? 'This preorder is closed.' : real.concept ? 'New design. Preorder, made to order.' : 'Preorder, made to order.'}</p>` : ''}
     <p class="err" role="alert"></p><button class="btn" type="submit">${closed ? 'Text me when it opens' : 'Add to bag'}</button><p class="added" role="status" hidden></p></form>`;
+    const dl = $('[data-delta]', host); if (dl) { const d = priceOf(P.set, size) - priceOf(p, size); dl.textContent = `The set is ${money(d)} more than the hoodie alone. The beanie is ${money(P.beanie.price)} by itself.` }
   };
   host.addEventListener('input', e => { if (e.target.name !== n + 'w') return; own = e.target.value.trim(); opt.onChange?.({ color, beanie, words: own, size, changed: 'w' }) });
   host.addEventListener('change', e => {
     const k = e.target.name.slice(-1), v = e.target.value; if (k === 'w') return;
+    $('.sizeerr', host)?.replaceChildren(); $('[data-sizeset]', host)?.removeAttribute('aria-invalid');
     if (k === 'c') color = v; if (k === 's') size = v; if (k === 'b') beanie = !!v;
     if (beanie && P.set.soldOut.includes(size) || !beanie && p.soldOut.includes(size)) size = '';
     draw(); $(`[name="${e.target.name}"]:checked`, host)?.focus(); opt.onChange?.({ color, beanie, words: own, size, changed: k });
@@ -85,7 +93,7 @@ function buyForm(host, id, color, opt = {}) {
   host.addEventListener('submit', e => {
     e.preventDefault(); const real = beanie ? P.set : p, c = p.colors.find(c => c.id === color);
     if (real.drop && !V.dropOpen) return text(`Hi Valor, please text me when the ${real.name} in ${c.name} opens again.`);
-    if (real.sizes.length && !size) { $('.err', host).textContent = real.sizeWord ? `Pick your ${real.sizeWord.toLowerCase()} first.` : 'Pick a size first.'; $(`[name="${n}s"]:not(:disabled)`, host)?.focus(); return }
+    if (real.sizes.length && !size) { const msg = real.sizeWord ? `Pick your ${real.sizeWord.toLowerCase()} first.` : 'Pick a size first.'; $('.err', host).textContent = msg; const se = $('.sizeerr', host); if (se) se.textContent = msg; $('[data-sizeset]', host)?.setAttribute('aria-invalid', 'true'); $(`[name="${n}s"]:not(:disabled)`, host)?.focus(); return }
     add(real.id, color, size, real.words ? own : ''); $('.err', host).textContent = '';
     const a = $('.added', host); a.hidden = false; a.innerHTML = `Added. ${count()} in your bag.${V.demo ? ' <a href="#checkout">Check out</a>' : ''}`;
   });
@@ -95,7 +103,7 @@ function buyForm(host, id, color, opt = {}) {
 /* ---------- the pad ---------- */
 const pad = $('#pad'), size = () => +pad.dataset.n;
 let filter = 'all', openId = null, playing = !calm.matches, orders = store.get('valor-pad', {});
-pad.dataset.n = store.get('valor-n', 6);
+pad.dataset.n = store.get('valor-n', 4);
 const known = id => { const [a, b] = id.split(':'); return a === 'film' ? !!F[b] && !F[b].hidden : !!P[a] && !P[a].hidden && P[a].colors.some(c => c.id === b) };
 const base = f => V.pads[f].filter(known);
 function order() { const b = base(filter), o = orders[filter]; return o && o.length === b.length && o.every(x => b.includes(x)) ? o : b }
@@ -106,7 +114,7 @@ function item(id) {
   return { id, p, c, title: p.name, short: p.short, price: p.big ? `From ${money(p.price)}` : money(p.price), file: c.film, photo: c.photos[0], tall: a === 'vtech' || !!p.tall, ground: p.ground || (a === 'vtech' ? '#dcdfe6' : a === 'beanie' ? '#141a27' : a === 'set' ? '#f4f0ef' : '#e8eaec') };
 }
 const GRIP = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5v15M1.5 9h15M6.8 3.7 9 1.5l2.2 2.2M6.8 14.3 9 16.5l2.2-2.2M3.7 6.8 1.5 9l2.2 2.2M14.3 6.8 16.5 9l-2.2 2.2"/></svg>';
-const view = (file, photo, alt) => file ? `<video class="view" src="film/${esc(file)}.mp4" poster="film/${esc(file)}.webp" muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>` : `<img class="view" src="img/${esc(photo)}.webp" alt="${esc(alt)}">`;
+const view = (file, photo, alt) => file ? `<video class="view" src="film/${esc(file)}.mp4" poster="film/${esc(file)}.webp" muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video>` : `<img class="view" src="img/${esc(photo)}.webp" alt="${esc(alt)}" onload="this.classList.add('ok')">`;
 const els = new Map(), a = id => id.split(':')[0];
 const pair = c => c.photos.length > 1 ? `<div class="pair">${c.photos.slice(0, 2).map(f => `<img src="img/${esc(f)}.webp" alt="">`).join('')}</div>` : '';
 function make(id) {
@@ -199,7 +207,7 @@ brief.addEventListener('input', () => { bubble(); if (brief.elements.name.value.
 brief.addEventListener('submit', e => { e.preventDefault(); const n = brief.elements.name; if (!n.value.trim()) { $('#nameerr').textContent = 'Add your name so they know who is texting.'; n.classList.add('bad'); n.focus(); return } text(message()) });
 bubble(); run();
 
-$('#news').addEventListener('submit', e => { e.preventDefault(); const m = $('#mail'), ok = m.value.trim() && m.checkValidity(); $('#mailerr').textContent = ok ? '' : 'Enter an email like you@example.com.'; m.classList.toggle('bad', !ok); if (!ok) return m.focus(); text(`Hi Valor, please add ${m.value.trim()} to the newsletter for 10% off my first purchase.`) });
+$('#news').addEventListener('submit', e => { e.preventDefault(); const m = $('#mail'), digits = m.value.replace(/\D/g, ''), ok = digits.length === 10 || (digits.length === 11 && digits.startsWith('1')); $('#mailerr').textContent = ok ? '' : 'Enter a 10-digit mobile number, like 314 555 0142.'; m.classList.toggle('bad', !ok); if (!ok) return m.focus(); text(`Hi Valor, please text ${digits.length === 11 ? digits.slice(1) : digits} for 10% off my first purchase.`) });
 saveBag();
 
 /* what rooms.js needs from the store */
