@@ -3,7 +3,7 @@ window.Studio = (() => {
   const image = l => 'img/archive/'+l.id+'.jpg';
   const key = 'valor-until';
   let requestedLook = 0;
-  const nav = '<a href="#main">← Store</a>';
+  const nav = '<a href="#main">Store</a>';
   function access(el, open) {
     if (+sessionStorage.getItem(key)>Date.now()) return open();
     el.innerHTML = `<section class="lock"><form><img width="52" src="img/lion-sand.svg" alt=""><h1>Owner access</h1><label>Dashboard password<input required type="password" autocomplete="current-password"></label><button class="btn sand">Unlock</button><p role="alert"></p>${nav}</form></section>`;
@@ -17,40 +17,46 @@ window.Studio = (() => {
       sessionStorage.setItem(key,Date.now()+1800000); open();
     };
   }
+  /* Two home screens, one component. Tiles marked demo go away when demo is false. */
+  const F='library/film/', A='library/art/';
   function worlds(el,bye){
-    const scenes=[
-      ['Electric blue','Runway','show',10,'#125aff','Three angles on the live collection.'],
-      ['After hours','Backstage','backstage',8,'#b4224c','Fifteen archive looks before the curtain rises.'],
-      ['Celadon','Ghost gallery','gallery',13,'#009d89','Follow the curve and fly above the collection.']
-    ];
-    el.innerHTML=`<section class="worlds"><header><img src="img/lion-sand.svg" width="32" alt="">VALOR &nbsp; / &nbsp; ENVIRONMENTS ${nav}</header><div class="waves"></div><div class="worldcopy"><small></small><h1></h1><p></p><a class="btn"></a></div><div class="worldrow">${scenes.map(([name,title,,id])=>`<button aria-label="${name}, ${title}"><img src="img/archive/${id}.jpg" alt=""><span>${title}</span></button>`).join('')}</div></section>`;
-    const root=el.firstChild, buttons=[...root.querySelectorAll('button')];
-    function select(i){
-      const [name,title,url,id,color,desc]=scenes[i];
-      root.style.setProperty('--tone',color); root.style.setProperty('--portrait',`url(img/archive/${id}.jpg)`);
-      root.querySelector('small').textContent='0'+(i+1)+'   /   '+name;
-      root.querySelector('h1').textContent=title;root.querySelector('p').textContent=desc;
-      const link=root.querySelector('.worldcopy a');link.href='#'+url;link.textContent='Enter '+title+'   →';
-      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-    }
-    buttons.forEach((b,i)=>{b.onclick=()=>select(i); b.onfocus=b.onclick});
-    const arrows=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)) buttons[(buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')+(e.key==='ArrowRight'?1:2))%3].focus()};
-    addEventListener('keydown',arrows);bye(()=>removeEventListener('keydown',arrows)); select(0);
+    const last=()=>{const c=Chat.last();return c?`Your last word at the show: “${c.x}”`:'Three seats, a camera, and a crowd that claps back.'};
+    Console.mount(el,bye,{key:'home',label:'Rooms',head:`<a href="#main">Store</a>${V.demo?'<a href="#tour">Tour</a>':''}`,tiles:[
+      {t:'The show',demo:1,line:'Take a seat. The clothes walk to you.',go:'Take your seat',href:'#show',img:F+'fashion-show.webp',film:F+'fashion-show.mp4',pos:'50% 22%',say:last},
+      {t:'The House',line:'Things for a house, made the Valor way. Turn them around.',go:'Step inside',href:'#house',img:'library/pieces/lion-speaker.webp',cut:1,say:'One of each. Not for sale.',cards:[['The basketball throne','ball-throne'],['The stone arcade','lion-arcade'],['The eclipse throne','eclipse-throne']].map(([t,id])=>({t,href:'#house/'+id,img:`library/pieces/${id}.webp`,cut:1}))},
+      {t:'The archive',line:'Every fit, film, picture and book, all in one place.',go:'Look through it',href:'#archive',img:A+'r07.webp',thumb:A+'r07.s.webp',pos:'50% 18%',say:'Forty fits, thirty pictures, fourteen films, five books.',cards:[['Films','films',F+'throne-room.webp'],['Books','books','library/books/air/1.webp'],['Pictures','art',A+'r05.s.webp']].map(([t,id,img])=>({t,href:'#archive/'+id,img}))},
+      {t:'Backstage',demo:1,line:'Fifteen fits getting ready before the lights go down.',go:'Go backstage',href:'#backstage',img:'img/archive/8.jpg',pos:'50% 24%',say:'Walk the room. Every rack is open.'},
+      {t:'Ghost gallery',demo:1,line:'The clothes hang in the air with nobody in them.',go:'Walk the hall',href:'#gallery',img:'img/archive/13.jpg',pos:'50% 24%',say:'Everything hanging here is in the store.'},
+      {t:'The store',line:'Pull a piece off the rail and look at it.',go:'Shop the rail',href:'#built',img:'img/vtech-black-2.webp',pos:'50% 16%',say:'Hoodies, beanies, sets and V-Tech.'},
+      {t:'The Pride',demo:1,line:'Vote on the next color. Points for showing up.',go:'See your card',href:'#pride',img:'library/looks/12-rooftop-halo-shadow.webp',thumb:'library/looks/12-rooftop-halo-shadow.s.webp',pos:'50% 42%',say:'Pine, Oxblood or Cloud. The crowd decides.'},
+      {t:'Teams',demo:1,line:'Type the words, see the back, get the price.',go:'Dress the team',href:'#team',img:'library/looks/05-locker-steam-dove.webp',thumb:'library/looks/05-locker-steam-dove.s.webp',pos:'50% 50%',say:'Send your design down the runway before you order it.'},
+      {t:'Film desk',demo:1,line:'Pick a day and see the price before you call.',go:'Book a film',href:'#film',img:F+'lion-in-the-square.webp',film:F+'lion-in-the-square.mp4',pos:'50% 40%',say:'Valor Media Group.'}
+    ].filter(t=>V.demo||!t.demo)});
   }
-  function desk(el,bye){
+  const tabs=[['','Home'],['library','Library'],['sent','Sent'],['shop','Shop & cart'],['map','Site map']];
+  const bar=at=>`<header class="rtop dbar"><a class="brand" href="#main" aria-label="Valor, back to the store"><img src="img/lion-sand.svg" alt="" width="34" height="44"></a><nav aria-label="Anthony’s desk">${tabs.map(([k,t])=>`<a href="#studio${k&&'/'+k}" ${k===at?'aria-current="page"':''}>${t}</a>`).join('')}<a href="owner.html">Inventory</a>${V.demo?'<a href="#hq">Orders</a>':''}</nav><button class="plain" type="button" data-lock>Lock</button></header>`;
+  function desk(el,bye,arg=''){
     access(el,()=>{
-      el.innerHTML=`<section class="studio"><header>${nav}<strong>VALOR &nbsp; / &nbsp; Anthony’s dashboard</strong><button data-lock>Lock</button></header>
-        <nav><button data-tab="map">Site map</button><button data-tab="shop">Shop & cart</button><a href="owner.html">Inventory & films ↗</a>${V.demo?'<a href="#hq">Orders & activity ↗</a>':''}</nav><div class="workspace"></div></section>`;
-      const box=el.querySelector('.workspace');let stop;
-      const lock=()=>{sessionStorage.removeItem(key);location.reload()};
-      el.querySelector('[data-lock]').onclick=lock;
-      const timer=setTimeout(lock,Math.max(0,+sessionStorage.getItem(key)-Date.now()));
-      bye(()=>{clearTimeout(timer);stop?.()});
-      function tab(name){
-        stop?.();el.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name));
-        stop=name==='map'?graph(box,tab):shop(box);
+      const [view,at]=arg.split('/'),lock=()=>{sessionStorage.removeItem(key);location.reload()};
+      const timer=setTimeout(lock,Math.max(0,+sessionStorage.getItem(key)-Date.now()));bye(()=>clearTimeout(timer));
+      const locks=()=>el.querySelectorAll('[data-lock]').forEach(b=>b.onclick=lock);
+      if(view==='library'){Library.wall(el,bye,{desk:true,base:'#studio/library',at,head:bar('library')});return locks()}
+      if(view==='sent'){Library.sent(el,bye,bar('sent'));el.addEventListener('click',e=>{if(e.target.closest('[data-lock]'))lock()});return}
+      if(view==='shop'||view==='map'){
+        el.innerHTML=`<div class="dark deskbar">${bar(view)}</div><section class="studio"><div class="workspace"></div></section>`;
+        const box=el.querySelector('.workspace'),stop=view==='map'?graph(box,()=>{location.hash='studio/shop'}):shop(box);bye(()=>stop?.());return locks();
       }
-      el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('map');
+      const h=new Date().getHours(),n=Library.picks.all.length;
+      Console.mount(el,bye,{key:'desk',label:`Good ${h<12?'morning':h<18?'afternoon':'evening'}, Anthony.`,head:'<a href="#main">Store</a><button class="plain" type="button" data-lock>Lock</button>',tiles:[
+        {t:'Library',line:'Everything made for Valor, ready to look at.',go:'Open the library',href:'#studio/library',img:A+'r07.webp',thumb:A+'r07.s.webp',pos:'50% 18%',say:n?`${n} picked and waiting to be sent.`:'Fits, films, pictures, books and one of ones.',cards:[['Films','films',F+'throne-room.webp'],['Books','books','library/books/stand/1.webp'],['Plans','plans','library/books/filmpack/1.webp']].map(([t,id,img])=>({t,href:'#studio/library/'+id,img}))},
+        {t:'Resale books',line:'The CART books, page by page.',go:'Open the shelf',href:'#studio/library/resale',img:'library/books/cart1/1.webp',pos:'50% 34%',say:'Only here, behind your password.'},
+        {t:'Dispatch',line:'Pick a few things and send somebody a page of their own.',go:'See what you sent',href:'#studio/sent',img:'library/looks/10-flower-bouquet-arch.webp',thumb:'library/looks/10-flower-bouquet-arch.s.webp',pos:'50% 34%',say:'They can heart what they like and text you back.'},
+        {t:'Orders',demo:1,line:'Approve it, pack it, ship it.',go:'Open the desk',href:'#hq',img:'img/set-navy.webp',pos:'50% 50%',say:()=>{const w=Demo.s.orders.filter(o=>o.st<2).length;return w?`${w} ${w===1?'order is':'orders are'} waiting on you.`:'Nothing is waiting on you.'}},
+        {t:'Shop & cart',line:'Change a price, the announcement or the bag.',go:'Edit the shop',href:'#studio/shop',img:'img/hoodie-sand-front.webp',pos:'50% 40%',say:'Changes show in this browser right away.'},
+        {t:'Inventory',line:'Sizes, films and what plays on the pad.',go:'Open inventory',href:'owner.html',img:F+'market-day.webp',pos:'50% 40%',say:'Save the file there when you want to keep a change.'},
+        {t:'Site map',line:'Every page, piece and film, and how they connect.',go:'Open the map',href:'#studio/map',img:A+'r23.webp',thumb:A+'r23.s.webp',pos:'50% 40%',say:'Drag a point and its neighbors follow.'},
+        {t:'The House',line:'The one-of-ones, in 3D.',go:'Step inside',href:'#house',img:'library/pieces/ball-throne.webp',cut:1,say:'One of each. Not for sale.'}
+      ].filter(t=>V.demo||!t.demo)});locks();
     })
   }
   function shop(box){
@@ -83,9 +89,9 @@ window.Studio = (() => {
       if(!u||!v||u.links.includes(v))return;
       u.links.push(v);v.links.push(u);edges.push([u,v]);
     }
-    const groups=['Pages','Shop','img/','film/','img/archive/','show/'];
+    const groups=['Pages','Shop','img/','film/','img/archive/','show/','library/'];
     groups.forEach((g,i)=>add(g,g,i,'Browse the '+g+' connections below.'));
-    const pages={main:'Store',show:'Runway',backstage:'Backstage',gallery:'Ghost gallery',worlds:'Environments',checkout:'Checkout',track:'Tracking',hq:'Orders',reviews:'Reviews',pride:'The Pride',tag:'Tags',gift:'Gift cards',film:'Film desk',team:'Teams',tour:'Tour',media:'Media',built:'Clothes',story:'Story'};
+    const pages={main:'Store',show:'Runway',backstage:'Backstage',gallery:'Ghost gallery',house:'The House',archive:'The archive',worlds:'Rooms',checkout:'Checkout',track:'Tracking',hq:'Orders',reviews:'Reviews',pride:'The Pride',tag:'Tags',gift:'Gift cards',film:'Film desk',team:'Teams',tour:'Tour',media:'Media',built:'Clothes',story:'Story'};
     for(const [id,name] of Object.entries(pages)){
       add(id,name,0,'Store destination · #'+id,'#'+id);link('Pages',id);
     }
@@ -109,6 +115,11 @@ window.Studio = (() => {
       const id=f+'.js';add(id,id,5,'show/'+id+' · '+(['dre','nia','cole','mina'].includes(f)?'Animated cast member':'3D scene resource'));link('show/',id);
       for(const scene of ['show','gallery','backstage'])if(f!=='gallery'||scene==='gallery')link(scene,id);
     }
+    for(const shelf of Library.shelves){
+      const id='shelf:'+shelf.id;add(id,shelf.t,6,shelf.list.length+' things. '+shelf.line,'#studio/library/'+shelf.id,shelf.list[0].thumb);link('library/',id);
+      if(!shelf.desk)link('archive',id);if(shelf.id==='pieces')for(const x of shelf.list){add(x.code,x.t,6,'1 of 1. Not for sale.',x.flat?'#studio/library/pieces':'#house/'+x.id,x.thumb);link(id,x.code);if(!x.flat)link('house',x.code)}
+      if(shelf.id==='films'||shelf.list[0].book)for(const x of shelf.list){add(x.code,x.t,6,x.book?x.sub+'. '+x.n+' pages.':'AI sample film.','#studio/library/'+shelf.id,x.thumb);link(id,x.code)}
+    }
     Fittings.forEach((l,i)=>{
       const id='look'+l.id;add(id,l.name,4,'Fitting '+(i+1)+' · '+l.note+' Archive concept.','#backstage',image(l));
       link('img/archive/',id);link('backstage',id);link(id,['nia','cole','dre','mina'][i%4]+'.js');
@@ -119,9 +130,9 @@ window.Studio = (() => {
       <div class="atlas"><canvas aria-label="Drag nodes or the background. Choose a node from the list for details."></canvas><aside></aside></div>`;
     const cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),info=box.querySelector('aside'),select=box.querySelector('select');
     let chosen,scale,x,y,drag,raf,energy=0,w,h;
-    const colors=['#9ccaff','#ffe0a8','#71dad0','#c4a3ff','#ff92ad','#a4eb90'];
+    const colors=['#9ccaff','#ffe0a8','#71dad0','#c4a3ff','#ff92ad','#a4eb90','#ffcb05'];
     groups.forEach((g,i)=>{
-      const cluster=nodes.filter(n=>n.group===i),cx=(i%3-1)*370,cy=(Math.floor(i/3)-.5)*355;
+      const cluster=nodes.filter(n=>n.group===i),cx=i===6?0:(i%3-1)*400,cy=i===6?0:(i<3?-1:1)*385;
       cluster.forEach((n,j)=>{
         const a=j*2.4,r=j?49+Math.sqrt(j)*26:0;
         n.x=n.homeX=cx+r*Math.cos(a);n.y=n.homeY=cy+r*Math.sin(a);n.vx=n.vy=0;
@@ -131,8 +142,8 @@ window.Studio = (() => {
       chosen=n;select.value=nodes.indexOf(n);
       info.innerHTML=`<small>${groups[n.group]} &nbsp; / &nbsp; ${n.links.length} links</small><h2>${esc(n.name)}</h2>
       ${n.photo?`<img src="${n.photo}" alt="">`:''}<p>${esc(n.detail)}</p>
-      ${n.url==='edit'?'<button data-edit>Edit shop →</button>':n.url?`<a href="${n.url}">Open page ↗</a>`:''}
-      <hr>${n.links.map((v,i)=>`<button data-go="${i}">${esc(v.name)} →</button>`).join('')}`;
+      ${n.url==='edit'?'<button data-edit>Edit shop</button>':n.url?`<a href="${n.url}">Open page</a>`:''}
+      <hr>${n.links.map((v,i)=>`<button data-go="${i}">${esc(v.name)}</button>`).join('')}`;
       info.scrollTop=0;paint();
     }
     function center(n){scale=Math.max(scale,1.2);x=w/2-n.x*scale;y=h/2-n.y*scale;choose(n)}
@@ -164,7 +175,7 @@ window.Studio = (() => {
         ctx.fillStyle=big?colors[n.group]:'white';ctx.fillText(n.name,n.x,py/scale);
       }
     }
-    function fit(){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*2;cv.height=h*2;scale=Math.min(w/1150,h/780);x=w/2;y=h/2;paint()}
+    function fit(){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*2;cv.height=h*2;scale=Math.min(w/1240,h/1130);x=w/2;y=h/2;paint()}
     function zoom(m,a=w/2,b=h/2){const s=Math.max(.23,Math.min(4,scale*m));x=a+(x-a)*s/scale;y=b+(y-b)*s/scale;scale=s;paint()}
     box.querySelectorAll('.tools button').forEach((b,i)=>b.onclick=()=>i===2?fit():zoom(i?1.35:.74));
     cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001),e.offsetX,e.offsetY)};

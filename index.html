@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="rooms.css">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="collection.css">
+<link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="library.css">
 </head>
 <body>
 <div class="home">
@@ -20,7 +22,7 @@
 <header class="top">
   <a class="brand" href="#main" aria-label="Valor, home"><img src="img/lion.svg" alt="" width="40" height="52"><img class="word" src="img/word.svg" alt="" width="120" height="26"></a>
   <a class="demo-tag demo-only press" href="#tour" hidden>Demo</a>
-  <nav aria-label="Main"><a href="#built">Clothes</a><a href="#show" class="demo-only" hidden>Show</a><a href="#gallery" class="demo-only" hidden>Gallery</a><a href="#media" class="nmedia">Media</a><a href="#story" class="nstory">Story</a></nav>
+  <nav aria-label="Main"><a href="#built">Clothes</a><a href="#show" class="demo-only" hidden>Show</a><a href="#worlds">Rooms</a><a href="#media" class="nmedia">Media</a><a href="#story" class="nstory">Story</a></nav>
   <button class="bagbtn" id="bagbtn" type="button">Bag <span id="bagn">0</span></button>
 </header>
 </div>
@@ -69,7 +71,8 @@
   </section>
 
   <section class="next demo-only" id="next" aria-label="Vote on the next color" hidden></section>
-  <nav class="more demo-only" aria-label="More from Valor" hidden><a href="#worlds">Environments</a><a href="#team">Teams</a><a href="#pride">The Pride</a><a href="#tag">Is it real?</a></nav>
+  <section class="startband" aria-label="Rooms"><img src="library/art/r07.webp" alt="A king in a royal blue robe and gold crown, holding a game controller" width="820" height="1054" loading="lazy"><div><h2>Your move.</h2><p>A front row seat, a house full of things nobody else has, and every fit we ever dreamed up. Pick a room.</p><a class="btn maize" href="#worlds">Press start</a></div></section>
+  <nav class="more demo-only" aria-label="More from Valor" hidden><a href="#house">The House</a><a href="#archive">Archive</a><a href="#team">Teams</a><a href="#pride">The Pride</a><a href="#tag">Is it real?</a></nav>
 
   <section class="media" id="media">
     <div class="mhead">
@@ -115,7 +118,7 @@
   </section>
 </main>
 
-<footer class="home"><a class="worldlink demo-only" hidden href="#worlds">Explore environments ↗</a><img src="img/lion-sand.svg" alt="" width="40" height="52"><p>© 2026 Valor Apparel Co. and Valor Media Group</p><p id="previewline" hidden>This is a demo. The live store is <a href="https://thevalorapparel.com/">thevalorapparel.com</a>.</p><a href="#studio" class="tee" aria-label="Anthony’s dashboard" title="Anthony’s dashboard"><svg width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M14 4Q20 12 26 4L38 10 34 19 29 17V36H11V17L6 19 2 10Z"/><path fill="#13213c" d="M15 16h3l2 6 2-6h3l-5 10Z"/></svg></a></footer>
+<footer class="home"><a class="worldlink" href="#worlds">All the rooms</a><img src="img/lion-sand.svg" alt="" width="40" height="52"><p>© 2026 Valor Apparel Co. and Valor Media Group</p><p id="previewline" hidden>This is a demo. The live store is <a href="https://thevalorapparel.com/">thevalorapparel.com</a>.</p><a href="#studio" class="tee" aria-label="Anthony’s dashboard" title="Anthony’s dashboard"><svg width="36" height="36" viewBox="0 0 40 40"><path fill="currentColor" d="M14 4Q20 12 26 4L38 10 34 19 29 17V36H11V17L6 19 2 10Z"/><path fill="#13213c" d="M15 16h3l2 6 2-6h3l-5 10Z"/></svg></a></footer>
 
 <div id="rooms" hidden></div>
 
@@ -130,9 +133,13 @@
 <script src="demo.js"></script>
 <script src="app.js"></script>
 <script src="looks.js"></script>
+<script src="console.js"></script>
+<script src="library.js"></script>
+<script src="chat.js"></script>
 <script src="studio.js"></script>
 <script src="backstage.js"></script>
 <script src="collection.js"></script>
 <script src="rooms.js"></script>
+<script src="pad.js"></script>
 </body>
 </html>
