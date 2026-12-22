@@ -37,6 +37,8 @@
 .talk{padding:clamp(4rem,8vw,7rem) var(--edge);display:grid;gap:2rem;background:#fff}.talk .head{display:flex;flex-wrap:wrap;gap:1rem 3rem;align-items:end;justify-content:space-between}
 .rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,30%);gap:clamp(1.5rem,3vw,3rem);overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--edge)*-1);padding:0 var(--edge) 1rem;scroll-padding:0 var(--edge);cursor:grab}.rail.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .rail article{scroll-snap-align:start;display:grid;gap:.6rem;align-content:start}.rail .q{font-size:1.25rem;line-height:1.4}
+.tallb{font:italic 800 clamp(3.5rem,7vw,6rem)/.85 "Barlow Condensed";color:var(--soft);transition:color .2s}.near .tallb{color:var(--navy)}.rail.tall{grid-auto-columns:minmax(270px,26%);padding-inline:calc(50% - max(135px,13%))}.rail.tall article{gap:.5rem;scroll-snap-align:center}
+.ruler{display:grid;gap:.25rem;font-weight:600;width:min(100%,520px)}.ruler b{font-variant-numeric:tabular-nums}
 .now{display:flex;align-items:center;gap:.75rem;min-height:1.6em;overflow:hidden}.now b{font-weight:600}.now::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#1d8a55}
 .next{--bg:#24402f;--ink:#fff;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.next .pic{position:relative;min-height:min(86svh,820px)}
 .next .say{padding:clamp(2.5rem,5vw,5rem) var(--edge);display:grid;gap:1.25rem;align-content:center;justify-items:start}.next p{font-size:1.1875rem}.next .seg{border-color:var(--ink)}.next .seg button{color:var(--ink)}.next .seg button+button{border-color:var(--ink)}.next .seg button:hover{background:none;text-decoration:underline;text-underline-offset:.2em}.next .thumb{background:var(--ink)}.next .seg [aria-pressed=true]{color:var(--bg)}
@@ -71,8 +73,7 @@
 .bars{display:grid;gap:.75rem}.bars div{display:grid;grid-template-columns:110px 1fr auto;gap:.75rem;align-items:center}.bars i{display:block;height:14px;background:var(--navy);transform-origin:left}
 
 /* reviews */
-.revs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem) clamp(2rem,5vw,5rem)}.revs article{border-top:1.5px solid #b6bfd0;padding-top:1.1rem;display:grid;gap:.55rem;align-content:start}.revs p{font-size:1.125rem}
-.fitbar{position:relative;height:6px;background:var(--mist);width:220px;margin:.3rem 0}.fitbar i{position:absolute;top:-4px;width:14px;height:14px;background:var(--navy);margin-left:-7px}
+.revs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem) clamp(2rem,5vw,5rem)}.revs article{border-top:1.5px solid #b6bfd0;padding-top:1.1rem;display:grid;gap:.55rem;align-content:start}.revs p{font-size:1.125rem}.revs .tallb{font-size:3rem;color:var(--navy)}
 
 /* pride card */
 .cardwrap{perspective:1300px;display:grid;place-items:center;padding:1rem 0;touch-action:pan-y}.mcard{position:relative;width:min(100%,460px);aspect-ratio:1.586;transform-style:preserve-3d;cursor:grab;touch-action:none}.mcard>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:1.5rem;display:grid;align-content:space-between;background:var(--navy);color:#fff;overflow:hidden}.mcard .bk{transform:rotateY(180deg);background:#fff;color:var(--navy);justify-items:center;align-content:center;gap:1rem}.mcard .shine{position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgb(236 211 180/.34) 50%,transparent 58%);translate:var(--sx,0) 0;pointer-events:none}.mcard .big2{font:italic 800 3rem/.9 "Barlow Condensed";text-transform:uppercase;color:var(--sand)}.mcard .crest{position:absolute;right:1.25rem;top:1.1rem;height:92px;width:auto}
@@ -93,10 +94,10 @@
 .qtys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.qtys label{display:grid;gap:.3rem;font-weight:600;text-align:center}.qtys input{width:100%;min-height:50px;text-align:center;border:1.5px solid #7a869e;background:#fff}
 input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
 .tourl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(2rem,5vw,5rem)}.tourl a{display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;padding:1rem 0;border-top:1.5px solid #b6bfd0;text-decoration:none}.tourl a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}.tourl span{grid-column:1/-1;color:#3d4b66}.tourl .ok{color:#1b6b45;font-weight:600}
-@media (max-width:900px){.two,.cut,.revs,.tourl{grid-template-columns:1fr}.sumside{position:static}.next{grid-template-columns:1fr}.next .pic{min-height:0;height:100vw;max-height:80svh}.stat{grid-template-columns:1fr 1fr}.phones{grid-template-columns:minmax(0,420px)}.deck{grid-template-columns:1fr;justify-items:center;gap:.75rem;padding-bottom:1rem}.deck .r{justify-self:center}.deck .m{order:-1}.wearing{bottom:240px}.trk li{font-size:.875rem}.rail{grid-auto-columns:82%}}
+@media (max-width:900px){.two,.cut,.revs,.tourl{grid-template-columns:1fr}.sumside{position:static}.next{grid-template-columns:1fr}.next .pic{min-height:0;height:100vw;max-height:80svh}.stat{grid-template-columns:1fr 1fr}.phones{grid-template-columns:minmax(0,420px)}.deck{grid-template-columns:1fr;justify-items:center;gap:.75rem;padding-bottom:1rem}.deck .r{justify-self:center}.deck .m{order:-1}.wearing{bottom:240px}.trk li{font-size:.875rem}.rail,.rail.tall{grid-auto-columns:82%;padding-inline:9%}}
 @media (max-width:560px){.fgrid,.paybox{grid-template-columns:1fr}.fgrid .w{grid-column:auto}.qtys{grid-template-columns:repeat(3,1fr)}.tray{width:76px;height:95px;top:72px}.rtop .word{display:none}.orow .face{grid-template-columns:auto 1fr}.orow .face .btn{grid-column:1/-1}}
 .media .mhead .btn.line{color:#fff;border-color:#fff;justify-self:start}.media .mhead .btn.line:hover{background:#ffffff1f}
-.fit{margin:.2rem 0 0;display:block}.mini .fit{display:none}
+.fitrow{display:flex;flex-wrap:wrap;gap:0 1.25rem;align-items:center;margin-top:.2rem}.mini .fitrow{display:none}
 @media (max-width:560px){.nstory{display:none}}
 
 /* the runway is pale, so the controls sit on their own dark ground */
@@ -113,4 +114,4 @@ input[type=range]{width:100%;height:44px;margin:0;touch-action:pan-y}
 @media (max-width:700px){.stagev{width:100%;height:auto}}
 @media (max-width:560px){.top nav a[href="#show"]{display:none}}
 @media (max-width:360px){.room .seg button{padding-inline:.5rem;font-size:.875rem}.cal button{font-size:.9375rem;padding:0;min-width:0}.cut{min-width:0}.home .demo-tag{padding:.2rem .45rem}}
-.room h1:focus{outline:none}
+.room h1:focus{outline:none;box-shadow:none}

@@ -51,6 +51,8 @@ $('#bagbtn').onclick = () => { drawBag(); bagSheet.open() }; $('#bagx').onclick 
 
 /* ---------- the buying form, used on the pad and in both shop sections ---------- */
 let uid = 0;
+/* what buyers say about the fit, right where the size is picked */
+function fitLine(id) { const L = (window.Demo?.reviews() || []).filter(r => r.p === id && r.size); if (L.length < 3) return ''; const k = L.filter(r => !r.fit).length; return `<span>${k} of ${L.length} ${V.demo ? 'sample ' : ''}buyers say true to size</span>` }
 function buyForm(host, id, color, opt = {}) {
   let p = P[id], n = 'f' + uid++, size = '', beanie = false;
   color = color || p.colors[0].id;
@@ -58,7 +60,7 @@ function buyForm(host, id, color, opt = {}) {
     const real = beanie ? P.set : p, closed = real.drop && !V.dropOpen;
     host.innerHTML = `<form class="form" novalidate><p>${esc(real.about)}</p>
     ${p.colors.length > 1 ? `<fieldset><legend>Color</legend><div class="opts">${p.colors.map(c => `<label class="sw"><input type="radio" name="${n}c" value="${c.id}" ${c.id === color ? 'checked' : ''}><i style="--c:${c.hex}"></i>${esc(c.name)}</label>`).join('')}</div></fieldset>` : ''}
-    ${real.sizes.length ? `<fieldset><legend>Size</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div><button class="link fit" type="button" data-fit>Find my size</button></fieldset>` : ''}
+    ${real.sizes.length ? `<fieldset><legend>Size</legend><div class="opts">${real.sizes.map(s => `<label><input type="radio" name="${n}s" value="${s}" ${s === size ? 'checked' : ''} ${real.soldOut.includes(s) ? 'disabled' : ''}>${s}</label>`).join('')}</div><div class="fitrow"><button class="link" type="button" data-fit>Find my size</button>${fitLine(real.id)}</div></fieldset>` : ''}
     ${opt.beanie && P.set ? `<fieldset><legend>Add the beanie</legend><div class="opts"><label><input type="radio" name="${n}b" value="" ${beanie ? '' : 'checked'}>Hoodie only</label><label><input type="radio" name="${n}b" value="1" ${beanie ? 'checked' : ''}>With beanie</label></div></fieldset>` : ''}
     <p class="price">${money(priceOf(real, size))}${real.drop ? `<small>${closed ? 'This preorder is closed.' : 'Preorder. Made to order.'}</small>` : ''}</p>
     <p class="err" role="alert"></p><button class="btn" type="submit">${closed ? 'Text me when it opens' : 'Add to bag'}</button><p class="added" role="status" hidden></p></form>`;
