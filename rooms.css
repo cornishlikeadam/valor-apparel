@@ -46,7 +46,7 @@
 .next .say{padding:clamp(2.5rem,5vw,5rem) var(--edge);display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-content:center;justify-items:start}.next p{font-size:1.1875rem}.next .seg{border-color:var(--ink)}.next .seg button{color:var(--ink)}.next .seg button+button{border-color:var(--ink)}.next .seg button:hover{background:none;text-decoration:underline;text-underline-offset:.2em}.next .thumb{background:var(--ink)}.next .seg [aria-pressed=true]{color:var(--bg)}
 .next .btn{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:min(14.5rem,100%)}.next .btn.line{background:none;color:var(--ink)}.next :focus-visible{outline-color:var(--ink);box-shadow:none}
 .res{display:grid;gap:.6rem;align-content:start;width:min(100%,420px);min-height:6.5rem}.res div{display:grid;grid-template-columns:5rem 1fr 3rem;gap:.75rem;align-items:center}.res i{height:10px;background:var(--ink);transform-origin:left}.res .num{text-align:right}
-.more{display:flex;flex-wrap:wrap;gap:.25rem clamp(1.5rem,5vw,5rem);padding:clamp(2.5rem,5vw,4.5rem) var(--edge);background:#fff}.more a{font:italic 800 clamp(2rem,4.4vw,4rem)/1 "Barlow Condensed";text-transform:uppercase;text-decoration:none;min-height:44px;padding:.2rem 0}.more a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.12em}
+
 
 /* checkout */
 .steps{display:flex;gap:1.25rem;font-weight:500;color:#5f6b83;flex-wrap:wrap}.steps [aria-current]{color:var(--navy);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.35em}
